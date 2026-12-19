@@ -28,6 +28,10 @@
       if (hintEl) hintEl.textContent = ready
         ? '两个分卷都已就绪：运行合并脚本，或复制下面的命令，把它们还原成完整的 HorizonCode-win32-x64-fixed.zip。'
         : '下载完一个分卷后点一下左侧方框做标记（只保存在这台设备上），全部就绪后会提示合并。';
+      parts.forEach(function (p) {
+        var c = H.qs('.part-check', p);
+        if (c) c.setAttribute('aria-pressed', p.classList.contains('is-checked') ? 'true' : 'false');
+      });
       if (copyMerge) copyMerge.disabled = false;
     }
     parts.forEach(function (p) {

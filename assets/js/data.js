@@ -64,50 +64,50 @@
   var SERIES = [
     {
       id: 'Nova', letter: 'N', family: 'Qwen', match: 'qwen',
-      orb: 'linear-gradient(135deg,#8B6CF0 0%,#5B4BC4 100%)', color: '#6B57D9',
-      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(139,108,240,.42), transparent 70%)',
+      orb: 'linear-gradient(135deg,#E87345 0%,#B2401F 100%)', color: '#B2401F',
+      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(224,82,42,.16), transparent 70%)',
       desc: '命名体系里的「新星」。所有 Qwen 系模型都归入 Nova —— 从随应用内置的 0.5B 随行模型，到 7B 指令模型与 30B 级 MoE 模型，构成最完整的梯度。',
       samples: ['qwen2.5-0.5b-instruct-q4_k_m.gguf', 'qwen2.5-7b-instruct-q5_k_m.gguf', 'qwen3-30b-a3b.gguf']
     },
     {
       id: 'Photon', letter: 'P', family: 'DeepSeek', match: 'deepseek',
-      orb: 'linear-gradient(135deg,#4C8FE0 0%,#1F4FA8 100%)', color: '#2E6BC9',
-      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(76,143,224,.4), transparent 70%)',
+      orb: 'linear-gradient(135deg,#C6A171 0%,#8B6A45 100%)', color: '#8B6A45',
+      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(178,135,79,.16), transparent 70%)',
       desc: '「光子」—— 对应 DeepSeek 系。带 r1 / reasoner 字样的推理蒸馏模型会自动打上 Instruct 标签，一眼分辨对话模型与推理模型。',
       samples: ['DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf', 'deepseek-v3-q4_k_m.gguf', 'deepseek-r1-14b-chat.gguf']
     },
     {
       id: 'Titan', letter: 'T', family: 'Llama', match: 'llama',
-      orb: 'linear-gradient(135deg,#F0A24E 0%,#C65B2B 100%)', color: '#D97532',
-      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(240,162,78,.42), transparent 70%)',
+      orb: 'linear-gradient(135deg,#6B6155 0%,#2A241E 100%)', color: '#4A4037',
+      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(90,78,64,.16), transparent 70%)',
       desc: '「泰坦」—— 对应 Llama 系。8B 是 Pro 档的起点，41B 以上跃升 Ultra，70B 以上则是 ProMax；一旦文件名带 q4 / q5 量化，档位统一写作 Turbo。',
       samples: ['Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf', 'llama-3.3-70b-instruct-fp16.gguf', 'llama-3.2-3b-instruct-q8_0.gguf']
     },
     {
       id: 'Vortex', letter: 'V', family: 'Mistral / Mixtral', match: 'mistral | mixtral',
-      orb: 'linear-gradient(135deg,#3FB6A6 0%,#1D6F7A 100%)', color: '#279187',
-      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(63,182,166,.4), transparent 70%)',
+      orb: 'linear-gradient(135deg,#8E9473 0%,#4E5540 100%)', color: '#5E664A',
+      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(122,132,96,.16), transparent 70%)',
       desc: '「旋涡」—— 对应 Mistral 与 Mixtral。名称里的 8x7b 这类写法会被识别为 MoE 结构并换算为 56B 总参数，是命名工坊里最容易让人惊讶的一类。',
       samples: ['mixtral-8x7b-instruct-v0.1-Q4_K_M.gguf', 'Mistral-7B-Instruct-v0.3-Q4_K_M.gguf', 'mixtral-8x22b-instruct-fp16.gguf']
     },
     {
       id: 'Eclipse', letter: 'E', family: 'Phi', match: 'phi',
-      orb: 'linear-gradient(135deg,#55588C 0%,#22254B 100%)', color: '#44477A',
-      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(85,88,140,.4), transparent 70%)',
+      orb: 'linear-gradient(135deg,#7A6C63 0%,#37322B 100%)', color: '#5A5049',
+      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(90,78,68,.16), transparent 70%)',
       desc: '「日蚀」—— 对应 Microsoft Phi 系小参数模型。轻巧、适合端侧，是旧笔记本上跑本地补全的首选家族。',
       samples: ['phi-4-14b-q4_k_m.gguf', 'Phi-3.5-mini-instruct-Q4_K_M.gguf', 'phi-4-mini-instruct-q8_0.gguf']
     },
     {
       id: 'Aurora', letter: 'A', family: 'Yi', match: 'yi',
-      orb: 'linear-gradient(135deg,#E27A93 0%,#A63A57 100%)', color: '#C9506F',
-      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(226,122,147,.4), transparent 70%)',
+      orb: 'linear-gradient(135deg,#D29470 0%,#98553B 100%)', color: '#98553B',
+      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(200,120,80,.16), transparent 70%)',
       desc: '「极光」—— 对应 01.AI 的 Yi 系。中英双语表现均衡，chat / instruct 标签自动补全，9B 在未量化时落入 Pro 档。',
       samples: ['yi-1.5-9b-chat-q4_k_m.gguf', 'yi-1.5-34b-chat-fp16.gguf', 'yi-coder-9b-chat-q4_k_m.gguf']
     },
     {
       id: 'Orion', letter: 'O', family: '其他全部', match: 'fallback',
       orb: 'linear-gradient(135deg,#8A6E4C 0%,#2C2116 100%)', color: '#6C5437',
-      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(138,110,76,.38), transparent 70%)',
+      glow: 'radial-gradient(620px 320px at 88% -8%, rgba(138,110,76,.16), transparent 70%)',
       desc: '「猎户」—— 兜底系列。Gemma、Command、InternLM 以及任何未命中前六族的 GGUF，都会被稳稳接进 Orion，不会没有名字。',
       samples: ['gemma-2-9b-it-q4_k_m.gguf', 'command-r-plus-q4_k_m.gguf', 'internlm2_5-7b-chat-q4_k_m.gguf']
     }

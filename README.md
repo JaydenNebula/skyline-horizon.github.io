@@ -9,15 +9,16 @@
 ## 站点结构
 
 ```
-index.html          首页（交互式产品窗口、能力全景、模型矩阵、Horizon-Nova 链路、模型 API、命名工坊）
+index.html          首页（交互式编辑器窗口、能力清单、Agent 循环、模型简报、下载 CTA）
 download.html       下载中心（完整包分卷、Horizon.exe、合并脚本、SHA-256、四步安装、FAQ）
-models.html         模型与 API 文档（端点参考、参数、在线调试、命名规范、开发者测试声明）
+models.html         模型与 API 文档（端点参考、参数、在线调试、命名工坊、开发者测试声明）
 404.html            定制 404
-assets/css/site.css Daybreak 设计系统：奶油白纸面、近黑墨色、单一日出橙红强调、胶囊几何与克制留白
-assets/js/           data / motion(FLIP) / forge(命名算法) / api(接口演示) / app-demo(交互窗口) / site
+assets/css/site.css Paper & Ink 设计系统：奶油白纸面、近黑墨色、单一日出橙红强调、线性单色图标、克制留白
+assets/js/           data / motion(FLIP 与揭示动效) / forge(命名算法) / api(接口演示) / app-demo(交互窗口) / loop(Agent 循环) / site
+assets/fonts/        自托管 Inter Variable 与 JetBrains Mono，无第三方字体请求
 ```
 
-站点是纯静态 HTML / CSS / JS，无构建步骤、无外部 CDN 依赖，由 GitHub Pages 直接从 `main` 根目录发布。
+站点是纯静态 HTML / CSS / JS，无运行时构建步骤、无外部 CDN 依赖，由 GitHub Pages 直接从 `main` 根目录发布。源码分段维护在 `tools/css_parts/`、`tools/html_parts/`，用 `tools/build_css.py` / `tools/build_html.py` 拼装；`tools/e2e_local.py` 为本地 Chromium 端到端验收。
 
 ## 发布资产（Release `v1.126.0`）
 

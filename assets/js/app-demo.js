@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Horizon Code — interactive product window, hero canvas, Nova pipeline
+   Horizon Code — interactive product window (explorer, Horizon Models, Chat)
    ========================================================================== */
 (function () {
   'use strict';
@@ -14,123 +14,6 @@
       downloads: m.downloads, tags: m.tags, state: 'idle', progress: 0
     };
   });
-
-  /* ======================================================================
-     1. Hero horizon canvas — a calm daybreak haze behind the product window
-     (soft warm bloom, one hairline horizon arc, sparse drifting motes)
-     ====================================================================== */
-  function initHorizon() {
-    var hero = H.qs('.hero');
-    var canvas = document.getElementById('horizonCanvas');
-    if (!hero || !canvas) return;
-    var ctx = canvas.getContext('2d');
-    var W = 0, Ht = 0, dpr = 1, t = 0, raf = null, visible = true;
-    var px = 0, py = 0, tx = 0, ty = 0;        /* pointer parallax (-1..1) */
-    var sy = 0, tsy = 0;                       /* scroll parallax (0..1) */
-    var motes = [];
-    var reduce = H.reduce;
-
-    function resize() {
-      var r = hero.getBoundingClientRect();
-      W = Math.max(320, r.width); Ht = Math.max(480, r.height);
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(Ht * dpr);
-      canvas.style.width = W + 'px'; canvas.style.height = Ht + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      motes = [];
-      var n = W < 720 ? 10 : 22;
-      for (var i = 0; i < n; i++) {
-        motes.push({
-          x: Math.random() * W, y: Math.random() * Ht,
-          r: 0.6 + Math.random() * 1.3, s: 0.04 + Math.random() * 0.12,
-          p: Math.random() * Math.PI * 2, a: 0.10 + Math.random() * 0.22
-        });
-      }
-      draw();
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, W, Ht);
-
-      /* warm sunrise bloom rising from behind the window */
-      var cx = W * 0.5 + px * 28;
-      var cy = Ht * 0.88 - sy * Ht * 0.10 + py * 8;
-      var R = Math.max(W, Ht) * 0.62;
-      var glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-      glow.addColorStop(0, 'rgba(255, 203, 146, 0.40)');
-      glow.addColorStop(0.26, 'rgba(244, 163, 106, 0.21)');
-      glow.addColorStop(0.55, 'rgba(214, 112, 118, 0.075)');
-      glow.addColorStop(1, 'rgba(251, 249, 245, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, Ht);
-
-      /* a whisper of cool counter-light, upper right */
-      var cool = ctx.createRadialGradient(W * 0.88 + px * 16, Ht * 0.08, 0, W * 0.88 + px * 16, Ht * 0.08, W * 0.44);
-      cool.addColorStop(0, 'rgba(122, 104, 222, 0.065)');
-      cool.addColorStop(1, 'rgba(122, 104, 222, 0)');
-      ctx.fillStyle = cool;
-      ctx.fillRect(0, 0, W, Ht);
-
-      /* one hairline horizon arc, wide and quiet */
-      var lineY = Ht * 0.615 + sy * 18;
-      var lg = ctx.createLinearGradient(0, 0, W, 0);
-      lg.addColorStop(0, 'rgba(214, 71, 27, 0)');
-      lg.addColorStop(0.5, 'rgba(214, 71, 27, 0.15)');
-      lg.addColorStop(1, 'rgba(214, 71, 27, 0)');
-      ctx.save();
-      ctx.strokeStyle = lg;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.ellipse(cx, lineY + Ht * 0.52, W * 0.62, Ht * 0.44, 0, Math.PI * 1.09, Math.PI * 1.91);
-      ctx.stroke();
-      ctx.restore();
-
-      /* sparse drifting motes, breathing slowly */
-      for (var i = 0; i < motes.length; i++) {
-        var m = motes[i];
-        var mx = (m.x + Math.sin(t * m.s * 3 + m.p) * 18 + px * 10) % W;
-        if (mx < 0) mx += W;
-        var my = m.y - ((t * m.s * 9) % (Ht + 30)) + 15;
-        if (my < -15) my += Ht + 30;
-        var tw = 0.55 + 0.45 * Math.sin(t * 0.7 + m.p);
-        ctx.beginPath();
-        ctx.arc(mx, my, m.r + (m.r > 1.6 ? 2.2 : 0), 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(216, 128, 72, ' + (m.a * tw * (m.r > 1.6 ? 0.25 : 1)) + ')';
-        ctx.fill();
-      }
-    }
-
-    function frame() {
-      raf = null;
-      px += (tx - px) * 0.06; py += (ty - py) * 0.06; sy += (tsy - sy) * 0.07;
-      t += 0.016;
-      draw();
-      if (visible && !reduce) raf = requestAnimationFrame(frame);
-    }
-    function kick() { if (raf == null && visible) raf = requestAnimationFrame(frame); }
-
-    resize();
-    if (reduce) return;
-    kick();
-    window.addEventListener('resize', function () { resize(); });
-    hero.addEventListener('pointermove', function (e) {
-      var r = hero.getBoundingClientRect();
-      tx = H.clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1);
-      ty = H.clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1);
-      kick();
-    }, { passive: true });
-    hero.addEventListener('pointerleave', function () { tx = 0; ty = 0; kick(); });
-    window.addEventListener('scroll', function () {
-      tsy = H.clamp(window.scrollY / Math.max(1, window.innerHeight), 0, 1);
-      kick();
-    }, { passive: true });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) {
-        visible = es[0].isIntersecting;
-        if (visible) kick();
-      }, { threshold: 0.02 }).observe(hero);
-    }
-  }
 
   /* ======================================================================
      2. Interactive Horizon Code window
@@ -185,7 +68,7 @@
       if (tb) tb.classList.toggle('is-active', state.termOpen);
       if (termBody) termBody.scrollTop = termBody.scrollHeight;
     }
-    H.qsa('.act[data-toggle-term]', win).forEach(function (b) {
+    H.qsa('[data-toggle-term]', win).forEach(function (b) {
       b.addEventListener('click', function () { toggleTerm(); });
     });
     if (termBody) {
@@ -244,7 +127,7 @@
         return '<div class="cl"><span class="ln">' + (i + 1) + '</span><span class="cd">' + (hl(ln) || ' ') + (i === f.code.length - 1 ? '<span class="caret"></span>' : '') + '</span></div>';
       }).join('');
       codeEl.innerHTML = lines;
-      if (crumb) crumb.innerHTML = '<span>aurora-notes</span><span>›</span>' + path.split('/').map(function (p) { return '<span>' + p + '</span>'; }).join('<span>›</span>');
+      if (crumb) crumb.innerHTML = '<span>aurora-notes</span><span>›</span>' + path.split('/').slice(1).map(function (p) { return '<span>' + p + '</span>'; }).join('<span>›</span>');
       H.qsa('.etab', win).forEach(function (tb) { tb.classList.toggle('is-active', tb.getAttribute('data-file') === path); });
       H.qsa('.tree-item[data-file]', win).forEach(function (ti) { ti.classList.toggle('is-active', ti.getAttribute('data-file') === path); });
       if (codeEl.animate && !H.reduce && animate) {
@@ -414,7 +297,7 @@
             var cmd = '';
             try { cmd = JSON.parse(tl.args).command; } catch (e) { cmd = 'npm ls --depth=0'; }
             appendTerminal(cmd, 'marked@15.0.0  nanoid@5.0.7  vite@6.0.7');
-            tb.textContent = tl.out;
+            tb.textContent = tl.name + ' → ' + cmd;
           }
           chatLog.scrollTop = chatLog.scrollHeight;
           await sleep(520);
@@ -462,10 +345,10 @@
     var tour = {
       idx: 0, driven: false,
       steps: [
-        { view: 'explorer', target: '[data-panel="explorer"]', text: '资源管理器里是一个本地优先的笔记项目 aurora-notes。点开 src/horizon.ts，看它如何连接内置运行时。' },
-        { view: 'market', target: '[data-panel="market"]', text: 'Horizon Models 模型市场：搜索或按系列筛选，点「下载」体验 Q4 GGUF 的下载与自动加载流程（前端演示）。' },
-        { view: 'chat', target: '[data-panel="chat"]', text: 'Horizon Chat：点一个预设问题，看模型如何自动调用 read_file、search_code、run_terminal_command 等工具再作答。' },
-        { view: 'chat', target: '[data-status-model]', text: '状态栏实时显示运行时与模型状态；点击模型名即可切换到 Horizon Models 选择当前模型。' }
+        { view: 'explorer', target: '[data-panel="explorer"]', text: '资源管理器里是一个本地笔记项目 aurora-notes。点开 src/horizon.ts，看它如何连接内置运行时。' },
+        { view: 'market', target: '[data-panel="market"]', text: '需要更强的模型时，在 Horizon Models 里搜索并下载 Q4 GGUF；文件落盘后自动注册，状态栏立刻可以切换。' },
+        { view: 'chat', target: '[data-panel="chat"]', text: 'Horizon Chat 不只是聊天：点一个预设问题，它会自动调用 search_code、read_file、write_edit 和终端命令，再把结果写成回答。' },
+        { view: 'chat', target: '[data-status-model]', text: '状态栏实时显示运行时与当前模型。模型只是工具的一部分 —— 点击模型名即可回到市场切换。' }
       ]
     };
     var tourStepEl = H.qs('[data-tour-step]', win.parentNode) || H.qs('[data-tour-step]');
@@ -497,29 +380,34 @@
       var sx = ringRect.width / next.width, sy = ringRect.height / next.height;
       ringRect = next;
       ring.animate([
-        { transformOrigin: '0 0', transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')', opacity: .4 },
+        { transformOrigin: '0 0', transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')', opacity: .45 },
         { transformOrigin: '0 0', transform: 'none', opacity: 1 }
-      ], { duration: 560, easing: 'cubic-bezier(.16,1,.3,1)' });
+      ], { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' });
     }
-    function renderTour() {
+    function renderTour(dir) {
       var s = tour.steps[tour.idx];
-      if (tourStepEl) tourStepEl.textContent = 'TOUR ' + (tour.idx + 1) + ' / ' + tour.steps.length;
-      if (tourTextEl) tourTextEl.textContent = s.text;
+      var n = tour.steps.length;
+      if (tourStepEl) H.swapText(tourStepEl, '0' + (tour.idx + 1) + ' / 0' + n, dir == null ? 1 : dir);
+      if (tourTextEl) H.swapText(tourTextEl, s.text, dir == null ? 1 : dir);
       if (tourPrev) tourPrev.disabled = tour.idx === 0;
       if (tourNext) tourNext.textContent = tour.idx === tour.steps.length - 1 ? '完成 ✓' : '下一步 →';
     }
     function gotoStep(i, fromUser) {
+      var prev = tour.idx;
       tour.idx = H.clamp(i, 0, tour.steps.length - 1);
+      if (tour.idx === prev) return;
       if (fromUser) { tour.driven = true; win._tourDriven = true; }
       var s = tour.steps[tour.idx];
       setView(s.view, { keepTour: true });
-      renderTour();
+      renderTour(tour.idx > prev ? 1 : -1);
       requestAnimationFrame(function () { ringMove(false); });
     }
     function syncTourToView(v) {
       for (var i = 0; i < tour.steps.length; i++) {
         if (tour.steps[i].view === v) {
-          tour.idx = i; renderTour();
+          var prev = tour.idx;
+          tour.idx = i;
+          renderTour(i === prev ? 0 : (i > prev ? 1 : -1));
           requestAnimationFrame(function () { ringMove(false); });
           return;
         }
@@ -527,9 +415,10 @@
     }
     if (tourNext) tourNext.addEventListener('click', function () {
       if (tour.idx === tour.steps.length - 1) {
-        win._tourDriven = false; tour.driven = false;
+        win._tourDriven = false; tour.driven = false; tour.idx = 0;
         if (ring) ring.style.opacity = '0';
         setView('explorer', { keepTour: true });
+        renderTour(-1);
         H.toast('导览完成，现在可以自由点按整个窗口体验');
         return;
       }
@@ -539,7 +428,7 @@
     if (modelBtn) modelBtn.addEventListener('click', function () { win._tourDriven = false; setView('market'); });
 
     window.addEventListener('resize', function () { if (ring && ring.style.opacity === '1') ringMove(true); });
-    renderTour();
+    renderTour(0);
     setView('explorer', { keepTour: true });
     requestAnimationFrame(function () { ringMove(true); });
     /* update ring when surrounding layout settles (fonts, reveal transitions) */
@@ -547,70 +436,8 @@
     window.addEventListener('scroll', function () { if (ring && ring.style.opacity === '1') ringMove(true); }, { passive: true });
   }
 
-  /* ======================================================================
-     3. Horizon-Nova pipeline (dark band)
-     ====================================================================== */
-  function initPipeline() {
-    var box = H.qs('[data-pipeline]');
-    if (!box) return;
-    var nodes = H.qsa('[data-node]', box);
-    var detail = H.qs('[data-pipe-detail]', box);
-    var steps = window.HORIZON_PIPELINE || [];
-    var autoTimer = null, userTouched = false, current = -1;
-    function select(i) {
-      current = i;
-      nodes.forEach(function (n, k) { n.classList.toggle('is-active', k === i); n.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
-      var s = steps[i];
-      if (detail && s) {
-        detail.innerHTML = '<div class="pd-k">' + s.k + ' · STEP ' + s.n + '</div><div class="pd-t">' + s.t + '</div><div class="pd-d">' + s.d + '</div>';
-        if (!H.reduce && detail.animate) detail.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
-      }
-    }
-    nodes.forEach(function (n, i) {
-      n.addEventListener('click', function () { userTouched = true; clearInterval(autoTimer); select(i); });
-    });
-    select(0);
-    if (!H.reduce) {
-      autoTimer = setInterval(function () {
-        if (userTouched) { clearInterval(autoTimer); return; }
-        select((current + 1) % nodes.length);
-      }, 4200);
-    }
-    /* flowing light dots along the vertical connector */
-    var dots = H.qsa('.flow-dot', box);
-    function layoutDots() {
-      if (!dots.length) return;
-      var boxRect = box.getBoundingClientRect();
-      var pts = nodes.map(function (n) {
-        var ico = H.qs('.pn-ico', n);
-        var r = ico.getBoundingClientRect();
-        return { x: r.left + r.width / 2 - boxRect.left, y: r.top + r.height / 2 - boxRect.top };
-      });
-      dots.forEach(function (dot, di) {
-        var anims = dot.getAnimations ? dot.getAnimations() : [];
-        anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
-        if (H.reduce || pts.length < 2) { dot.style.opacity = '0'; return; }
-        var frames = [];
-        var segs = pts.length - 1;
-        for (var i = 0; i < segs; i++) {
-          frames.push({ transform: 'translate(' + pts[i].x + 'px,' + (pts[i].y + 6) + 'px) scale(.6)', opacity: 0, offset: i / segs });
-          frames.push({ transform: 'translate(' + pts[i].x + 'px,' + (pts[i].y + 6) + 'px) scale(1)', opacity: 1, offset: i / segs + 0.06 });
-          frames.push({ transform: 'translate(' + pts[i + 1].x + 'px,' + (pts[i + 1].y - 6) + 'px) scale(1)', opacity: 1, offset: (i + 1) / segs - 0.06 });
-        }
-        frames.push({ transform: 'translate(' + pts[pts.length - 1].x + 'px,' + (pts[pts.length - 1].y) + 'px) scale(.6)', opacity: 0, offset: 1 });
-        dot.style.left = '0px'; dot.style.top = '0px';
-        dot.animate(frames, { duration: 3600, iterations: Infinity, delay: di * -1800, easing: 'linear' });
-      });
-    }
-    requestAnimationFrame(layoutDots);
-    window.addEventListener('resize', layoutDots);
-    setTimeout(layoutDots, 700);
-  }
-
   /* ====================================================================== */
   document.addEventListener('DOMContentLoaded', function () {
-    initHorizon();
     initWindow();
-    initPipeline();
   });
 })();

@@ -3,92 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Horizon Code — 把地平线，写进你的编辑器</title>
-<meta name="description" content="Horizon Code 是一款本地优先的 AI 代码编辑器：内置 Ollama 运行时、Horizon-Nova-0.5B-Turbo-Instruct 随行模型、Horizon Models 模型市场与带工具调用的 Horizon Chat。模型接口暂时开放，可直接通过 API 调用。">
-<meta name="theme-color" content="#FBF9F5">
-<meta property="og:title" content="Horizon Code — 把地平线，写进你的编辑器">
-<meta property="og:description" content="本地优先的 AI 代码编辑器。运行时、模型与工具调用，全部装进安装包。">
+<title>Horizon Code — 你的编辑器，现在会动手了</title>
+<meta name="description" content="Horizon Code 是一款本地优先的 AI 代码编辑器，基于 Visual Studio Code 构建。Horizon Chat 能读文件、改代码、跑终端、搜整个仓库——都在同一个窗口里完成，每一步由你确认。Windows x64 公开版本 v1.126.0。">
+<meta name="theme-color" content="#F6F2EA">
+<meta property="og:title" content="Horizon Code — 你的编辑器，现在会动手了">
+<meta property="og:description" content="本地优先的 AI 代码编辑器。对话、多文件修改、终端命令与代码检索，在同一个窗口里完成。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://skyline-horizon.github.io/">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
-<div class="cursor-glow" aria-hidden="true"></div>
 <div id="progressBar" aria-hidden="true"></div>
 
 <!-- ============================== NAV ============================== -->
 <header class="nav" id="siteNav">
   <div class="nav-inner">
     <a class="brand" href="index.html" aria-label="Horizon Code 首页">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgH" x1="8" y1="40" x2="56" y2="14" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F6B65C"/><stop offset=".5" stop-color="#E2743B"/><stop offset="1" stop-color="#7C5CE0"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#FBF5E9"/><rect x=".8" y=".8" width="62.4" height="62.4" rx="15.2" fill="none" stroke="rgba(66,44,20,.14)" stroke-width="1.2"/><path d="M14 42a18 18 0 0 1 36 0Z" fill="url(#lgH)"/><rect x="10" y="44.5" width="44" height="3.2" rx="1.6" fill="#231910"/><rect x="18" y="50.6" width="28" height="2.6" rx="1.3" fill="#231910" opacity=".55"/><rect x="25" y="56" width="14" height="2.2" rx="1.1" fill="#231910" opacity=".3"/></svg>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#14120F"/><path d="M17 41a15 15 0 0 1 30 0Z" fill="#E0522A"/><rect x="13" y="43" width="38" height="3.4" rx="1.7" fill="#F6F2EA"/><rect x="20" y="50.5" width="24" height="2.6" rx="1.3" fill="#F6F2EA" opacity=".45"/></svg>
       <b>Horizon</b><span>Code</span>
     </a>
     <nav class="nav-links" aria-label="主导航">
       <span class="nav-pill" aria-hidden="true"></span>
       <a href="#features">能力</a>
-      <a href="#models">模型矩阵</a>
-      <a href="#nova">Horizon-Nova</a>
-      <a href="#api">模型 API</a>
-      <a href="#forge">命名工坊</a>
-      <a href="models.html">模型文档</a>
+      <a href="#loop">工作流</a>
+      <a href="models.html">模型与 API</a>
     </nav>
     <div class="nav-cta">
-      <a class="btn btn-primary btn-sm" href="download.html" data-magnet="6">下载中心 <span class="arr">→</span></a>
+      <a class="btn btn-primary btn-sm" href="download.html">下载中心 <span class="arr">→</span></a>
     </div>
-    <button class="nav-burger" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
+    <button class="nav-burger" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button>
   </div>
 </header>
 <div class="mobile-menu" id="mobileMenu">
-  <a href="#features">能力全景 <span>01</span></a>
-  <a href="#models">模型矩阵 <span>02</span></a>
-  <a href="#nova">Horizon-Nova <span>03</span></a>
-  <a href="#api">模型 API <span>04</span></a>
-  <a href="#forge">命名工坊 <span>05</span></a>
-  <a href="models.html">模型文档 <span>DOC</span></a>
-  <a href="download.html">下载中心 <span>↓</span></a>
+  <a href="#features">能力 <span>01</span></a>
+  <a href="#loop">工作流 <span>02</span></a>
+  <a href="models.html">模型与 API <span>03</span></a>
+  <a href="download.html">下载中心 <span>04</span></a>
 </div>
 
 <main id="main">
 
 <!-- ============================== HERO ============================== -->
 <section class="hero" id="top">
-  <canvas id="horizonCanvas" aria-hidden="true"></canvas>
   <div class="wrap hero-inner">
-    <div class="hero-anim">
-      <span class="hero-pill"><b>v1.126.0</b> Windows x64 首个公开版本 <span class="tag-new">NEW</span></span>
+    <div class="hero-copy">
+      <p class="label hero-fade" style="--i:0"><span>Horizon Code</span><span class="label-sep"></span><span>AI 代码编辑器 · Windows x64</span></p>
+      <h1 class="display" data-reveal-lines>
+        <span class="lm"><span class="lt" style="--i:0">你的编辑器，</span></span>
+        <span class="lm"><span class="lt" style="--i:1">现在会动手了<span class="dot">。</span></span></span>
+      </h1>
+      <p class="hero-sub hero-fade" style="--i:2">Horizon Code 是一款<b>本地优先的 AI 代码编辑器</b>，基于 Visual Studio Code 构建。它不止回答问题——读文件、改代码、跑终端、搜整个仓库，都在同一个窗口里完成，每一步由你确认。</p>
+      <div class="hero-actions hero-fade" style="--i:3">
+        <a class="btn btn-primary btn-lg" href="download.html">下载 Windows 版 <span class="arr">→</span></a>
+        <a class="link-arrow" href="#features">看看它能做什么 <span class="arr">↓</span></a>
+      </div>
+      <div class="hero-meta hero-fade" style="--i:4">
+        <span>v1.126.0</span><span>Windows 10 / 11 x64</span><span>主程序 216.3 MB</span><span>完整包 2.40 GB · 分卷</span>
+      </div>
     </div>
-    <h1>
-      <span class="line"><span>把地平线，</span></span>
-      <span class="line"><span><em>写进</em>你的编辑器。</span></span>
-    </h1>
-    <p class="hero-sub hero-anim">
-      Horizon Code 是基于 Visual Studio Code 1.126 打造的<b>本地优先 AI 代码编辑器</b>。它把 Ollama 运行时、Horizon 模型市场、会调用工具的 Horizon Chat，以及一颗 <b>468.6 MB</b> 的随行模型一起装进安装包 —— 开箱即用，代码与对话只留在本机。
-    </p>
-    <div class="hero-ctas hero-anim">
-      <a class="btn btn-primary btn-lg" href="download.html" data-magnet="8">前往下载中心 <span class="arr">→</span></a>
-      <a class="btn btn-ghost btn-lg" href="#api">查看模型 API <span class="arr">↘</span></a>
-    </div>
-    <div class="hero-meta hero-anim" aria-label="版本要点">
-      <span>2.40 GB 完整包 · 分卷下载</span>
-      <span>216.3 MB 主程序</span>
-      <span>96 内置扩展</span>
-      <span>SHA-256 已公布</span>
-    </div>
+    <aside class="hero-rail hero-fade" style="--i:4" aria-label="版本信息">
+      <div class="rail-row"><span>Version</span><b>v1.126.0</b></div>
+      <div class="rail-row"><span>Base</span><b>VS Code 1.126</b></div>
+      <div class="rail-row"><span>Runtime</span><b>Electron 42.2</b></div>
+      <div class="rail-row"><span>License</span><b>MIT</b></div>
+    </aside>
   </div>
 
   <div class="wrap-wide hero-stage">
-    <div class="tourbar hero-anim" aria-label="产品导览">
-      <span class="tour-step" data-tour-step>TOUR 1 / 4</span>
-      <span class="tour-text" data-tour-text>正在准备导览…</span>
-      <div class="tour-ctrl">
-        <button class="tour-btn" type="button" data-tour-prev>← 上一步</button>
-        <button class="tour-btn next" type="button" data-tour-next>下一步 →</button>
-      </div>
-    </div>
-
-    <div class="win hero-anim" data-win role="group" aria-label="Horizon Code 交互演示窗口">
+    <div class="win hero-fade" style="--i:5" data-win role="group" aria-label="Horizon Code 交互演示窗口">
       <div class="win-titlebar">
         <div class="win-dots" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="win-title"><b>aurora-notes</b> — Horizon Code</div>
@@ -112,16 +98,17 @@
           </button>
           <span class="act-sep"></span>
           <span class="act" title="Horizon Runtime 在线" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.5l3 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#E0522A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.5l3 2"/></svg>
             <span class="act-badge"></span>
           </span>
         </div>
 
+        
         <div class="winside">
-          <div class="winside-head"><span data-side-title>资源管理器 · AURORA-NOTES</span><span aria-hidden="true">···</span></div>
+          <div class="winside-head"><span data-side-title>资源管理器 · AURORA-NOTES</span><span aria-hidden="true">local</span></div>
 
           <!-- Explorer -->
-          <div class="view is-active" data-panel="explorer">
+          <div class="view is-active" data-panel="explorer" role="tabpanel" aria-label="资源管理器">
             <div class="tree-folder">
               <button class="tree-dir" type="button" data-folder-toggle aria-expanded="true">
                 <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4l3.5 4 3.5-4"/></svg>
@@ -129,26 +116,27 @@
               </button>
               <div class="tree-kids">
                 <div class="tree-dir" style="padding-left:20px" aria-hidden="true">src</div>
-                <button class="tree-item is-active" type="button" data-file="aurora-notes/src/horizon.ts" style="padding-left:34px"><span class="ico" style="color:#3178C6">TS</span>horizon.ts</button>
-                <button class="tree-item" type="button" data-file="aurora-notes/src/runtime.ts" style="padding-left:34px"><span class="ico" style="color:#3178C6">TS</span>runtime.ts</button>
-                <button class="tree-item" type="button" data-file="aurora-notes/src/signal.ts" style="padding-left:34px"><span class="ico" style="color:#3178C6">TS</span>signal.ts</button>
-                <button class="tree-item" type="button" data-file="aurora-notes/package.json" style="padding-left:20px"><span class="ico" style="color:#C47A1E">{ }</span>package.json</button>
-                <button class="tree-item" type="button" data-file="aurora-notes/README.md" style="padding-left:20px"><span class="ico" style="color:#2E8F6A">M↓</span>README.md</button>
+                <button class="tree-item is-active" type="button" data-file="aurora-notes/src/horizon.ts" style="padding-left:34px"><span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 4.6 2.4 8l3.2 3.4M10.4 4.6 13.6 8l-3.2 3.4M9.2 3.4 6.8 12.6"/></svg></span>horizon.ts</button>
+                <button class="tree-item" type="button" data-file="aurora-notes/src/runtime.ts" style="padding-left:34px"><span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 4.6 2.4 8l3.2 3.4M10.4 4.6 13.6 8l-3.2 3.4M9.2 3.4 6.8 12.6"/></svg></span>runtime.ts</button>
+                <button class="tree-item" type="button" data-file="aurora-notes/src/signal.ts" style="padding-left:34px"><span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 4.6 2.4 8l3.2 3.4M10.4 4.6 13.6 8l-3.2 3.4M9.2 3.4 6.8 12.6"/></svg></span>signal.ts</button>
+                <button class="tree-item" type="button" data-file="aurora-notes/package.json" style="padding-left:20px"><span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.8C4.8 2.8 4.4 3.4 4.4 4.5V6c0 .9-.5 1.6-1.4 2 .9.4 1.4 1.1 1.4 2v1.5c0 1.1.4 1.7 1.6 1.7M10 2.8c1.2 0 1.6.6 1.6 1.7V6c0 .9.5 1.6 1.4 2-.9.4-1.4 1.1-1.4 2v1.5c0 1.1-.4 1.7-1.6 1.7"/></svg></span>package.json</button>
+                <button class="tree-item" type="button" data-file="aurora-notes/README.md" style="padding-left:20px"><span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.8h4.6l2.9 2.9v9.5H4z"/><path d="M8.4 1.8v3.1h3.1M6 8h3.6M6 10.6h2.6"/></svg></span>README.md</button>
               </div>
             </div>
             <h4>本地运行时</h4>
-            <div class="tree" aria-hidden="true">
-              <div class="tree-item" style="cursor:default"><span class="ico" style="color:#E2743B">◉</span>Horizon-Nova-0.5B<span class="badge-m">ready</span></div>
-              <div class="tree-item" style="cursor:default"><span class="ico" style="color:#6B57D9">◌</span>model-registry.json</div>
+            <div class="tree">
+              <div class="tree-item" style="cursor:default"><span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.4"/><circle cx="8" cy="8" r="1.9" fill="currentColor" stroke="none"/></svg></span>Horizon Runtime<span class="badge-m">在线</span></div>
+              <div class="tree-item" style="cursor:default"><span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.4" y="4.4" width="7.2" height="7.2" rx="1.6"/><path d="M6.6 2v2.4M9.4 2v2.4M6.6 11.6V14M9.4 11.6V14M2 6.6h2.4M2 9.4h2.4M11.6 6.6H14M11.6 9.4H14"/></svg></span>Horizon-Nova-0.5B<span class="badge-m">就绪</span></div>
+              <div class="tree-item" style="cursor:default"><span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.4v3.2M10 2.4v3.2M4 5.6h8v2.2a4 4 0 0 1-8 0zM8 11.8V14"/></svg></span>Continue 2.1.0<span class="badge-m">已接入</span></div>
             </div>
           </div>
 
-          <!-- Model Marketplace -->
-          <div class="view" data-panel="market">
+          <!-- Horizon Models -->
+          <div class="view" data-panel="market" role="tabpanel" aria-label="Horizon Models 模型市场">
             <div class="market-head">
-              <input class="market-search" type="search" placeholder="搜索模型…" aria-label="搜索模型" data-market-search>
+              <input class="market-search" type="search" placeholder="搜索 qwen / coder" aria-label="搜索模型" data-market-search>
               <select class="market-filter" aria-label="按系列筛选" data-market-filter>
-                <option value="All">All</option>
+                <option value="All">全部</option>
                 <option value="Nova">Nova</option>
                 <option value="Photon">Photon</option>
                 <option value="Titan">Titan</option>
@@ -159,22 +147,21 @@
               </select>
             </div>
             <div class="market-list" data-market-list></div>
-            <div class="market-foot">实际应用会依次尝试 hf-mirror.com、huggingface.co 与 modelscope.cn，并自动挑选 Q4 GGUF 文件；此处是静态演示列表，名称由同一套命名规则实时计算。</div>
+            <div class="market-foot">下载的 Q4 GGUF 落盘后自动注册为本地模型；离线时只显示已就绪的模型。</div>
           </div>
 
           <!-- Horizon Chat -->
-          <div class="view" id="view-chat" data-panel="chat">
+          <div class="view" data-panel="chat" role="tabpanel" aria-label="Horizon Chat">
             <div class="chat-log" data-chat-log></div>
             <div class="chat-chips" data-chat-chips></div>
             <div class="chat-input-row">
-              <textarea class="chat-input" rows="2" placeholder="向本地模型提问…（Enter 发送）" aria-label="聊天输入" data-chat-input></textarea>
+              <textarea class="chat-input" rows="1" placeholder="让 Horizon Chat 动手做点什么…" aria-label="给 Horizon Chat 的消息" data-chat-input></textarea>
               <button class="chat-send" type="button" data-chat-send>发送</button>
             </div>
           </div>
         </div>
-
         <div class="winmain">
-          <div class="editor-tabs" role="tablist" aria-label="打开的文件">
+          <div class="editor-tabs" role="tablist" aria-label="已打开的文件">
             <button class="etab is-active" type="button" role="tab" data-file="aurora-notes/src/horizon.ts"><span class="dot ts"></span>horizon.ts</button>
             <button class="etab" type="button" role="tab" data-file="aurora-notes/src/runtime.ts"><span class="dot ts"></span>runtime.ts</button>
             <button class="etab" type="button" role="tab" data-file="aurora-notes/src/signal.ts"><span class="dot ts"></span>signal.ts</button>
@@ -184,7 +171,7 @@
           <div class="editor-breadcrumb" data-crumb aria-hidden="true"></div>
           <div class="editor-code" data-code aria-label="代码编辑区（演示）"></div>
           <div class="terminal is-collapsed" data-term>
-            <div class="terminal-head"><b>终端</b><span>powershell</span><span class="term-x" role="button" tabindex="0" data-toggle-term aria-label="收起终端">×</span></div>
+            <div class="terminal-head"><b>终端</b><span>powershell</span><button class="term-x" type="button" data-toggle-term aria-label="收起终端">×</button></div>
             <div class="terminal-body" data-term-body></div>
           </div>
         </div>
@@ -192,12 +179,11 @@
 
       <div class="winstatus">
         <span class="st">⎇ main</span>
-        <span class="st" aria-hidden="true">⟳ 0↓ 0↑</span>
         <span class="st">Horizon · ollama-bundled</span>
-        <span class="grow"></span>
         <span class="st" data-registry-state>model-registry.json · ready</span>
+        <span class="grow"></span>
         <button class="st-click" type="button" data-status-model aria-label="打开模型市场并切换模型">
-          <span class="st-dot ready" data-status-dot></span><b data-status-name>Horizon-Nova-0.5B-Turbo-Instruct</b> ▾
+          <span class="st-dot ready" data-status-dot></span><b data-status-name>Horizon-Nova-0.5B-Turbo-Instruct</b>
         </button>
         <span class="st">UTF-8</span>
         <span class="st">TypeScript</span>
@@ -205,434 +191,191 @@
       <div class="tour-ring" aria-hidden="true"></div>
     </div>
 
-    <div class="float-chip a hero-anim" aria-hidden="true">
-      <span class="fc-ico">◉</span>
-      <span>Horizon Runtime 已就绪<small>127.0.0.1:11434 · ollama-bundled</small></span>
-    </div>
-    <div class="float-chip b hero-anim" aria-hidden="true">
-      <span class="fc-ico">✦</span>
-      <span>随行模型 468.6 MB<small>Horizon-Nova-0.5B-Turbo-Instruct</small></span>
-    </div>
-    <div class="float-chip c hero-anim" aria-hidden="true">
-      <span class="fc-ico">⌘</span>
-      <span>四类工具自动调用<small>read · write · terminal · search</small></span>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== STATS ============================== -->
-<section class="stats" aria-label="关键数字">
-  <div class="wrap">
-    <div class="stats-card" data-reveal>
-      <div class="stat">
-        <div class="num"><span data-count="96">96</span></div>
-        <div class="lbl">内置扩展</div>
-        <div class="sub">extensions · 开箱可用</div>
-      </div>
-      <div class="stat">
-        <div class="num"><span data-count="56">56</span></div>
-        <div class="lbl">界面语言</div>
-        <div class="sub">locales · 默认 zh-cn</div>
-      </div>
-      <div class="stat">
-        <div class="num"><span data-count="4">4</span></div>
-        <div class="lbl">类 GPU 加速后端</div>
-        <div class="sub">CUDA 12 / 13 · Vulkan · ROCm</div>
-      </div>
-      <div class="stat">
-        <div class="num"><span data-count="7">7</span></div>
-        <div class="lbl">大模型命名系列</div>
-        <div class="sub">Nova → Orion</div>
+    <div class="tourbar" role="group" aria-label="交互导览">
+      <span class="tour-step" data-tour-step>01 / 04</span>
+      <p class="tour-text" data-tour-text aria-live="polite">资源管理器里是一个本地笔记项目 aurora-notes。点开 src/horizon.ts，看它如何连接内置运行时。</p>
+      <div class="tour-ctrl">
+        <button class="tour-btn" type="button" data-tour-prev>上一步</button>
+        <button class="tour-btn next" type="button" data-tour-next>下一步 →</button>
       </div>
     </div>
   </div>
 </section>
-
 <!-- ============================== FEATURES ============================== -->
 <section class="section" id="features">
-  <div class="wrap">
-    <div class="section-head" data-reveal>
-      <div class="eyebrow"><span class="sun-dot"></span>Capabilities · 能力全景</div>
-      <h2>不只是加一个聊天框，<br>而是把<em>整条本地 AI 链路</em>装进去。</h2>
-      <p>从随包携带的 GGUF 权重、内置 Ollama 运行时，到模型市场、Continue 接入与带工具调用的侧栏对话 —— 每一环都在你的电脑上闭环。</p>
+  <div class="wrap feat-grid">
+    <div class="feat-head">
+      <p class="label" data-reveal><span class="label-n">01</span><span class="label-sep"></span><span>Capabilities · 能力</span></p>
+      <h2 data-reveal>不是聊天框，<br>是会动手的编辑器。</h2>
+      <p data-reveal>Horizon Code 把对话、仓库检索、多文件修改和终端放进同一个窗口。你说要做什么，它先读清楚上下文，再把改动摆到眼前——应用与否，由你决定。</p>
     </div>
-
-    <div class="bento">
-      <!-- runtime -->
-      <article class="tile span-7" data-reveal>
-        <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v3"/><path d="M4.2 10.2l2.1 1.2"/><path d="M19.8 10.2l-2.1 1.2"/><path d="M2 22h20"/></svg></div>
-        <h3>运行时，随叫随到</h3>
-        <p>安装包自带 <b>ollama.exe</b> 与完整的 CUDA 12 / CUDA 13 / Vulkan / ROCm 运行库。启动时依次探测 <b>11434</b>（Ollama）、<b>1234</b>（LM Studio）与 <b>8080</b>（llama.cpp）；一个都没有，就在本机拉起随包运行时，只监听回环地址。</p>
-        <div class="tile-extra ping-rows" aria-label="推理服务探测结果（演示）">
-          <div class="ping-row is-on"><span class="pd"></span>ollama · bundled runtime<span class="port">:11434 · ready</span></div>
-          <div class="ping-row"><span class="pd"></span>lmstudio<span class="port">:1234 · 未检测到</span></div>
-          <div class="ping-row"><span class="pd"></span>llamacpp<span class="port">:8080 · 未检测到</span></div>
+    <ol class="feat-list">
+      <li class="feat" data-reveal>
+        <span class="feat-n">01</span>
+        <div>
+          <h3>读懂整个仓库，而不只是当前文件</h3>
+          <p>Horizon Chat 会先用 <b>search_code</b> 定位相关符号，再按需读取上下文；回答会标注它读过的文件，方便你核对。</p>
+          <div class="feat-tags"><span>search_code</span><span>read_file</span><span>workspace context</span></div>
         </div>
-      </article>
-
-      <!-- bundled model -->
-      <article class="tile span-5" data-reveal data-delay="90">
-        <div class="tile-ico violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.4L20 10l-5.8 1.6L12 17l-2.2-5.4L4 10l5.8-1.6z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/></svg></div>
-        <h3>一颗真正随包同行的模型</h3>
-        <p>468.6 MB 的 Qwen2.5-0.5B-Instruct（Q4_K_M）随安装包分发，首次启动自动复制进模型目录，注册为 <b>Horizon-Nova-0.5B-Turbo-Instruct</b>。不联网，也能对话、补全、跑通工具调用。</p>
-        <div class="tile-extra mini-kv">
-          <span class="kv">qwen2.5-0.5b-instruct-q4_k_m.gguf</span>
-          <span class="kv hot">→ Horizon-Nova-0.5B-Turbo-Instruct</span>
-          <span class="kv cool">491,400,032 字节</span>
+      </li>
+      <li class="feat" data-reveal>
+        <span class="feat-n">02</span>
+        <div>
+          <h3>改动以补丁出现，逐处确认</h3>
+          <p>跨文件修改通过 <b>write_edit</b> 生成，增删行在对话与编辑器里同时可见；不满意可以拒绝或回退，编辑器自带的撤销栈照常工作。</p>
+          <div class="feat-tags"><span>write_edit</span><span>multi-file diff</span><span>undo</span></div>
         </div>
-      </article>
-
-      <!-- marketplace -->
-      <article class="tile span-4" data-reveal>
-        <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.4 12.1A2 2 0 0 1 16.6 21H7.4a2 2 0 0 1-2-1.9z"/><path d="M8.5 7V6a3.5 3.5 0 0 1 7 0v1"/></svg></div>
-        <h3>Horizon Models 模型市场</h3>
-        <p>聚合 hf-mirror、Hugging Face 与 ModelScope 的 GGUF 仓库，自动挑选 Q4 量化文件，支持 <b>HTTP Range 断点续传</b>，落盘即被监听、校验大小稳定后自动加载。</p>
-        <div class="tile-extra mini-kv">
-          <span class="kv">hf-mirror.com</span><span class="kv">huggingface.co</span><span class="kv">modelscope.cn</span>
+      </li>
+      <li class="feat" data-reveal>
+        <span class="feat-n">03</span>
+        <div>
+          <h3>终端命令，先给你看再执行</h3>
+          <p>要装依赖、跑测试、看构建输出，模型会发起 <b>run_terminal_command</b>；命令与输出都留在对话里，结果回填给它继续判断。</p>
+          <div class="feat-tags"><span>run_terminal_command</span><span>approval</span><span>transcript</span></div>
         </div>
-      </article>
-
-      <!-- chat -->
-      <article class="tile span-4" data-reveal data-delay="80">
-        <div class="tile-ico mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.2-3.3A8 8 0 1 1 21 12z"/><path d="M8.5 11h7"/><path d="M8.5 14.5h4"/></svg></div>
-        <h3>会动手的 Horizon Chat</h3>
-        <p>模型回复里的 <b>horizon-tools</b> 代码块会被编排器解析并执行，工具结果回填后继续作答 —— 读文件、改文件、跑终端、搜代码，一个对话全搞定。</p>
-        <div class="tile-extra mini-kv">
-          <span class="kv">read_file</span><span class="kv">write_edit</span><span class="kv">run_terminal_command</span><span class="kv">search_code</span>
+      </li>
+      <li class="feat" data-reveal>
+        <span class="feat-n">04</span>
+        <div>
+          <h3>深度调研此模块</h3>
+          <p>命令面板里的 Horizon 命令会扫描工作区依赖，挑一个模块后直接打开对应的 GitHub Issues 检索已知问题，再让对话给出升级或规避建议。</p>
+          <div class="feat-tags"><span>horizon.research.module</span><span>dependency scan</span><span>GitHub Issues</span></div>
         </div>
-      </article>
-
-      <!-- theme -->
-      <article class="tile span-4" data-reveal data-delay="160">
-        <div class="tile-ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-1.2-1-2-2.2-2H17a2 3 0 0 1-2-3V5.2C15 4 14 3 12 3z"/><circle cx="8" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="11" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="7.5" cy="15" r="1.1" fill="currentColor" stroke="none"/></svg></div>
-        <h3>Horizon Light · Liquid Glass</h3>
-        <p>默认主题通体奶油白半透明：标题栏、侧栏、编辑器、终端都叠在柔光上，唯一的强调色是紫罗兰 <b>#7c3aed</b>。没有深色切换打扰，开箱就是舒服的亮色。</p>
-        <div class="tile-extra">
-          <div class="glass-demo">
-            <span class="glass-swatch"></span>
-            <span><span class="gd-t">Horizon Light — Liquid Glass</span><br><span class="gd-s">#FFFFFFB8 · #7c3aed · radius 16</span></span>
-          </div>
+      </li>
+      <li class="feat" data-reveal>
+        <span class="feat-n">05</span>
+        <div>
+          <h3>本地优先，代码与对话不出这台电脑</h3>
+          <p>安装包自带推理运行时与随行模型，只监听 <b>127.0.0.1:11434</b>。断网也能对话、补全、执行工具调用；没有任何请求被转发到第三方服务器。</p>
+          <div class="feat-tags"><span>local-first</span><span>loopback only</span><span>offline ready</span></div>
         </div>
-      </article>
-
-      <!-- continue -->
-      <article class="tile span-4" data-reveal>
-        <div class="tile-ico violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5h9l5 5v8a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6.5A1 1 0 0 1 5 5.5z"/><path d="M14 5.5v5h5"/><path d="M8.5 14.5l2 2 4-4"/></svg></div>
-        <h3>Continue 2.1.0 已内置</h3>
-        <p>随包的 Continue 扩展会在首次启动时自动安装，并写入 <b>~/.continue/config.yaml</b>：把 Horizon-Nova 指派给 chat、edit、apply、autocomplete 四个角色，指向本机 11434。</p>
-        <div class="tile-extra mini-kv">
-          <span class="kv cool">Continue.vsix · 74.5 MB</span><span class="kv">schema v1</span>
+      </li>
+      <li class="feat" data-reveal>
+        <span class="feat-n">06</span>
+        <div>
+          <h3>你熟悉的完整 IDE，一样没少</h3>
+          <p>基于 Visual Studio Code 1.126 构建，快捷键、主题、多光标、调试与 Git 面板原样保留；内置 <b>96 个扩展</b>与 <b>56 种界面语言</b>，首次启动默认中文。</p>
+          <div class="feat-tags"><span>VS Code 1.126</span><span>96 extensions</span><span>56 locales</span><span>zh-cn</span></div>
         </div>
-      </article>
-
-      <!-- research -->
-      <article class="tile span-4" data-reveal data-delay="80">
-        <div class="tile-ico mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M11 8v6"/><path d="M8 11h6"/></svg></div>
-        <h3>深度调研此模块</h3>
-        <p>命令面板里的 Horizon 命令会读取工作区 <b>node_modules</b>（最多 400 个直接依赖），缓存到工作区存储，再让你挑一个依赖，一键打开 GitHub Issues 检索它的已知问题。</p>
-        <div class="tile-extra mini-kv">
-          <span class="kv">扫描 package.json</span><span class="kv hot">→ GitHub Issues 搜索</span>
-        </div>
-      </article>
-
-      <!-- self heal -->
-      <article class="tile span-4" data-reveal data-delay="160">
-        <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8.5 15H3.5z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.6" r=".9" fill="currentColor" stroke="none"/></svg></div>
-        <h3>自愈诊断，不让你卡在报错里</h3>
-        <p>运行时遇到异常时，Horizon 会从错误信息里提取关键字，自动打开对应的 GitHub Issue 搜索，并弹出通知 —— 很多问题在你开口之前就已经有答案。</p>
-        <div class="tile-extra mini-kv">
-          <span class="kv">error → keywords</span><span class="kv hot">→ issue search</span>
-        </div>
-      </article>
-    </div>
+      </li>
+    </ol>
   </div>
 </section>
-
-<!-- ============================== MODEL SERIES ============================== -->
-<section class="section" id="models" style="padding-top:20px">
-  <div class="wrap">
-    <div class="section-head" data-reveal>
-      <div class="eyebrow"><span class="sun-dot"></span>Model Matrix · 模型矩阵</div>
-      <h2>每一个 GGUF，<br>都有它的<em>地平线名字</em>。</h2>
-      <p>Horizon Code 不直接显示原始仓库文件名，而是用一套固定的品牌映射把模型归入七个系列，再根据参数量、量化精度与能力标签生成统一的名字。点开任意系列，看看同一套规则如何命名真实模型。</p>
-    </div>
-
-    <div class="series-wrap" data-series-root data-reveal>
-      <div class="series-list" role="tablist" aria-label="模型系列" aria-orientation="vertical">
-        <button class="series-tab is-active" type="button" role="tab" aria-selected="true" data-series="0">
-          <span class="series-orb" style="--bg-orb:linear-gradient(135deg,#8B6CF0 0%,#5B4BC4 100%);--orb:rgba(107,87,217,.6)">N</span>
-          <span><span class="st-name">Nova</span><span class="st-sub">Qwen · 新星</span></span><span class="st-idx">01</span>
+<!-- ============================== AGENT LOOP ============================== -->
+<section class="loop" id="loop">
+  <div class="wrap loop-grid">
+    <div class="loop-copy">
+      <p class="label" data-reveal><span class="label-n">02</span><span class="label-sep"></span><span>Agent loop · 工作流</span></p>
+      <h2 data-reveal>读、改、验，<br>一句话走完一轮。</h2>
+      <p class="lead" data-reveal>你描述目标，Horizon Chat 按「理解、修改、验证」推进。每次工具调用和它的输出都摊开在对话里，看得见，也拦得住。</p>
+      <div class="loop-steps" role="tablist" aria-label="Agent 工作流步骤">
+        <button class="loop-step is-active" type="button" role="tab" aria-selected="true" data-loop="read">
+          <span class="ls-n">01</span>
+          <span class="ls-t"><b>理解 · 先读再回答</b><i>search_code → read_file</i></span>
         </button>
-        <button class="series-tab" type="button" role="tab" aria-selected="false" data-series="1" tabindex="-1">
-          <span class="series-orb" style="--bg-orb:linear-gradient(135deg,#4C8FE0 0%,#1F4FA8 100%);--orb:rgba(46,107,201,.6)">P</span>
-          <span><span class="st-name">Photon</span><span class="st-sub">DeepSeek · 光子</span></span><span class="st-idx">02</span>
+        <button class="loop-step" type="button" role="tab" aria-selected="false" data-loop="edit">
+          <span class="ls-n">02</span>
+          <span class="ls-t"><b>修改 · 以补丁落地</b><i>write_edit → diff</i></span>
         </button>
-        <button class="series-tab" type="button" role="tab" aria-selected="false" data-series="2" tabindex="-1">
-          <span class="series-orb" style="--bg-orb:linear-gradient(135deg,#F0A24E 0%,#C65B2B 100%);--orb:rgba(217,117,50,.6)">T</span>
-          <span><span class="st-name">Titan</span><span class="st-sub">Llama · 泰坦</span></span><span class="st-idx">03</span>
+        <button class="loop-step" type="button" role="tab" aria-selected="false" data-loop="verify">
+          <span class="ls-n">03</span>
+          <span class="ls-t"><b>验证 · 跑命令确认</b><i>run_terminal_command → output</i></span>
         </button>
-        <button class="series-tab" type="button" role="tab" aria-selected="false" data-series="3" tabindex="-1">
-          <span class="series-orb" style="--bg-orb:linear-gradient(135deg,#3FB6A6 0%,#1D6F7A 100%);--orb:rgba(39,145,135,.6)">V</span>
-          <span><span class="st-name">Vortex</span><span class="st-sub">Mistral · 旋涡</span></span><span class="st-idx">04</span>
-        </button>
-        <button class="series-tab" type="button" role="tab" aria-selected="false" data-series="4" tabindex="-1">
-          <span class="series-orb" style="--bg-orb:linear-gradient(135deg,#55588C 0%,#22254B 100%);--orb:rgba(68,71,122,.6)">E</span>
-          <span><span class="st-name">Eclipse</span><span class="st-sub">Phi · 日蚀</span></span><span class="st-idx">05</span>
-        </button>
-        <button class="series-tab" type="button" role="tab" aria-selected="false" data-series="5" tabindex="-1">
-          <span class="series-orb" style="--bg-orb:linear-gradient(135deg,#E27A93 0%,#A63A57 100%);--orb:rgba(201,80,111,.6)">A</span>
-          <span><span class="st-name">Aurora</span><span class="st-sub">Yi · 极光</span></span><span class="st-idx">06</span>
-        </button>
-        <button class="series-tab" type="button" role="tab" aria-selected="false" data-series="6" tabindex="-1">
-          <span class="series-orb" style="--bg-orb:linear-gradient(135deg,#8A6E4C 0%,#2C2116 100%);--orb:rgba(108,84,55,.6)">O</span>
-          <span><span class="st-name">Orion</span><span class="st-sub">其他全部 · 猎户</span></span><span class="st-idx">07</span>
-        </button>
-      </div>
-      <div class="series-stage">
-        <article class="series-card" role="tabpanel" aria-live="polite"></article>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== HORIZON-NOVA (dark) ============================== -->
-<section class="band-ink" id="nova">
-  <div class="wrap section">
-    <div class="nova-grid">
-      <div class="nova-copy" data-reveal>
-        <div class="eyebrow"><span class="sun-dot"></span>Horizon-Nova · 自研模型</div>
-        <h2>小到能随包同行，<em>快</em>到无需等待。
-          <span>Horizon-Nova-0.5B-Turbo-Instruct</span>
-        </h2>
-        <p>它是 Horizon 自研模型谱系的第一颗种子：0.5B 参数、Q4_K_M 量化、468.6 MB 的体量，安静地躺在安装包里的 <b>preset-models</b> 目录。当编辑器第一次启动，它被复制、注册、加载，成为你机器上随时可用的本地推理引擎 —— 不下载、不排队、不离开这台电脑。</p>
-        <div class="nova-badges">
-          <span class="badge"><i></i>自研模型 · 开发者测试阶段</span>
-          <span class="badge violet"><i></i>随应用内置 · 开箱即用</span>
-          <span class="badge mint"><i></i>模型接口暂时开放 · 可直接调用</span>
-        </div>
-        <div class="nova-specs">
-          <div class="nova-spec"><b>0.5B</b><span>参数量 · Qwen2.5 架构</span></div>
-          <div class="nova-spec"><b>468.6 MB</b><span>权重体积 · Q4_K_M 量化</span></div>
-          <div class="nova-spec"><b>127.0.0.1:11434</b><span>本地推理端点 · 仅回环</span></div>
-          <div class="nova-spec"><b>4 类工具</b><span>读 · 写 · 终端 · 搜索</span></div>
-        </div>
-      </div>
-
-      <div class="pipeline" data-pipeline data-reveal="scale" aria-label="Horizon-Nova 本地加载链路（可交互）">
-        <div class="pipeline-head">
-          <span class="pt">Local runtime pipeline</span>
-          <span class="pd-live"><i></i>本机回环 · 无外部请求</span>
-        </div>
-        <div class="pipe-track">
-          <button class="pipe-node is-active" type="button" data-node="0" aria-pressed="true">
-            <span class="pn-ico">01</span>
-            <span><span class="pn-t">随包 GGUF</span><span class="pn-s">preset-models/qwen2.5-0.5b-instruct-q4_k_m.gguf</span></span>
-            <span class="pn-arr">468.6 MB →</span>
-          </button>
-          <button class="pipe-node" type="button" data-node="1" aria-pressed="false">
-            <span class="pn-ico">02</span>
-            <span><span class="pn-t">内置 Ollama 运行时</span><span class="pn-s">ollama serve · 127.0.0.1:11434</span></span>
-            <span class="pn-arr">→</span>
-          </button>
-          <button class="pipe-node" type="button" data-node="2" aria-pressed="false">
-            <span class="pn-ico">03</span>
-            <span><span class="pn-t">模型注册表</span><span class="pn-s">model-registry.json · horizon:model-status</span></span>
-            <span class="pn-arr">→</span>
-          </button>
-          <button class="pipe-node" type="button" data-node="3" aria-pressed="false">
-            <span class="pn-ico">04</span>
-            <span><span class="pn-t">Continue 配置</span><span class="pn-s">~/.continue/config.yaml · provider: ollama</span></span>
-            <span class="pn-arr">→</span>
-          </button>
-          <button class="pipe-node" type="button" data-node="4" aria-pressed="false">
-            <span class="pn-ico">05</span>
-            <span><span class="pn-t">Horizon Chat 与工具调用</span><span class="pn-s">POST /api/chat · horizon-tools 代码块</span></span>
-            <span class="pn-arr">ready</span>
-          </button>
-        </div>
-        <div class="pipe-detail" data-pipe-detail aria-live="polite"></div>
-        <i class="flow-dot" aria-hidden="true"></i>
-        <i class="flow-dot" aria-hidden="true"></i>
       </div>
     </div>
 
-    <div class="api-banner" data-reveal>
-      <div>
-        <div class="ab-t">模型接口暂时开放，可直接通过 API 接口调用。</div>
-        <div class="ab-s">自研模型处于开发者测试阶段 —— 协议兼容 Ollama 原生 API 与 OpenAI Chat Completions，本地端点开箱即用。</div>
-      </div>
-      <a class="btn btn-sun" href="#api">前往模型 API <span class="arr">→</span></a>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== MODEL API ============================== -->
-<section class="section" id="api">
-  <div class="wrap">
-    <div class="section-head center" data-reveal>
-      <div class="eyebrow"><span class="sun-dot"></span>Model API · 模型接口</div>
-      <h2>模型接口<em>暂时开放</em>，<br>直接调用。</h2>
-      <p>自研模型当前处于开发者测试阶段；应用内置的本地运行时已经完整实现 Ollama 原生协议与 OpenAI 兼容的 Chat Completions 接口。安装并启动 Horizon Code 后，即可通过 <b>http://127.0.0.1:11434</b> 直接调用，无需任何 SDK。</p>
-    </div>
-
-    <div class="api-grid">
-      <aside class="api-status" data-reveal>
-        <div class="as-card">
-          <div class="as-k">接口状态 / API STATUS</div>
-          <div class="as-v">暂时开放 <span class="pill pill-open">OPEN</span></div>
-          <div class="as-d">模型接口暂时开放，可直接通过 API 接口调用。任何能发 HTTP 请求的语言、脚本或自动化工具都可以接入。</div>
+    <div class="loop-stage">
+      <div class="transcript">
+        <div class="tr-head">
+          <span class="tr-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>horizon-chat · aurora-notes</span>
+          <span class="tr-tag">本地会话 · 127.0.0.1</span>
         </div>
-        <div class="as-card">
-          <div class="as-k">自研模型 / MODEL STATUS</div>
-          <div class="as-v">开发者测试阶段 <span class="pill pill-beta">DEV PREVIEW</span></div>
-          <div class="as-d">Horizon-Nova 系列仍在快速迭代，输出质量、上下文长度与返回细节都可能调整，请勿用于生产关键路径。</div>
-        </div>
-        <div class="as-card dark">
-          <div class="as-k">本地端点 / LOCAL ENDPOINT</div>
-          <div class="as-v" style="font-family:var(--font-mono);font-size:17px">127.0.0.1:11434</div>
-          <div class="as-d">模型标识 <code>horizon-nova-0.5b-turbo-instruct</code>。请在已启动的 Horizon Code 或本机 Ollama 运行时上调用。</div>
-        </div>
-      </aside>
-
-      <div class="playground" data-playground data-default-ep="chat" data-reveal data-delay="90">
-        <div class="pg-head">
-          <span class="pg-title"><i></i>API Playground</span>
-          <span class="pg-note">front-end simulation · 演示为前端模拟</span>
-        </div>
-        <div class="pg-endpoints" role="group" aria-label="选择接口">
-          <button class="pg-ep" type="button" data-ep="tags" aria-pressed="false"><span class="m">GET</span>/api/tags</button>
-          <button class="pg-ep is-active" type="button" data-ep="chat" aria-pressed="true"><span class="m post">POST</span>/api/chat</button>
-          <button class="pg-ep" type="button" data-ep="generate" aria-pressed="false"><span class="m post">POST</span>/api/generate</button>
-          <button class="pg-ep" type="button" data-ep="openai" aria-pressed="false"><span class="m post">POST</span>/v1/chat/completions</button>
-        </div>
-        <div class="pg-body">
-          <div class="pg-col">
-            <div class="pg-label">Request · 请求</div>
-            <div class="pg-field">
-              <label>model</label>
-              <select aria-label="模型">
-                <option>horizon-nova-0.5b-turbo-instruct</option>
-              </select>
-              <span class="pg-hint">stream: false</span>
+        <div class="tr-body">
+          <div class="lp-stack">
+            <div class="lp is-active" data-loop-panel="read" role="tabpanel">
+              <p class="lp-cap">STEP 01 · 理解</p>
+              <div class="tr-user"><span>你</span><p>summarise() 是怎么调用本地模型的？顺便看看它有没有联网。</p></div>
+              <div class="tr-tool"><span class="tt-name">search_code</span><span class="tt-args">{"pattern":"horizon-nova","maxResults":5}</span><span class="tt-out">src/horizon.ts:6 → model: 'horizon-nova-0.5b-turbo-instruct'</span></div>
+              <div class="tr-tool"><span class="tt-name">read_file</span><span class="tt-args">{"path":"aurora-notes/src/horizon.ts"}</span><span class="tt-out">24 lines · 0.8 KB</span></div>
+              <div class="tr-code">
+                <span><span class="c-dim">06</span><span class="c-k">const</span> runtime = <span class="c-k">new</span> <span class="c-t">HorizonRuntime</span>({</span>
+                <span><span class="c-dim">07</span>  endpoint: <span class="c-s">'http://127.0.0.1:11434'</span>,</span>
+                <span><span class="c-dim">08</span>  model: <span class="c-s">'horizon-nova-0.5b-turbo-instruct'</span>,</span>
+                <span><span class="c-dim">09</span>});</span>
+              </div>
+              <p class="tr-answer">调用链只有一条：<code>summarise()</code> → <code>HorizonRuntime.chat()</code> → <code>POST /api/chat</code>。请求只发往 <code>127.0.0.1:11434</code>，没有任何外部网络调用。</p>
             </div>
-            <textarea class="pg-prompt" data-pg-prompt placeholder="用一句话介绍 Horizon Code" aria-label="提示词">用一句话介绍 Horizon Code</textarea>
-            <div class="pg-chips">
-              <button class="pg-chip" type="button" data-pg-preset="用一句话介绍 Horizon Code">介绍 Horizon Code</button>
-              <button class="pg-chip" type="button" data-pg-preset="写一个防抖函数">写一个防抖函数</button>
-              <button class="pg-chip" type="button" data-pg-preset="快速排序怎么写">快速排序怎么写</button>
+            <div class="lp" data-loop-panel="edit" role="tabpanel">
+              <p class="lp-cap">STEP 02 · 修改</p>
+              <div class="tr-user"><span>你</span><p>给 summarise() 补一行注释，说明它只走本机。</p></div>
+              <div class="tr-code">
+                <span><span class="c-dim">  </span><span class="c-m">@@ -12,6 +12,7 @@ export async function summarise(note: string) {</span></span>
+                <span><span class="c-dim">12</span><span class="d-ctx">  // 2. every note is summarised on this machine</span></span>
+                <span><span class="c-dim">  </span><span class="d-add">+ // 仅调用 127.0.0.1:11434，不产生任何外部网络请求</span></span>
+                <span><span class="c-dim">13</span><span class="d-ctx">  export async function summarise(note: string) {</span></span>
+                <span><span class="c-dim">14</span><span class="d-ctx">    const reply = await runtime.chat([</span></span>
+              </div>
+              <div class="tr-tool"><span class="tt-name">write_edit</span><span class="tt-args">{"path":"aurora-notes/src/horizon.ts","additions":1}</span><span class="tt-out">+1 −0 · aurora-notes/src/horizon.ts</span></div>
+              <p class="tr-answer">只动了一行注释，没有碰运行逻辑。接受后写入 <code>src/horizon.ts</code>，拒绝则原文件保持不变。</p>
             </div>
-            <div class="pg-actions">
-              <button class="pg-send" type="button" data-pg-send>发送请求 <span class="arr">→</span></button>
-              <span class="pg-hint">Ctrl / ⌘ + Enter 发送<br>输出为结构演示，不会请求本机端口</span>
+            <div class="lp" data-loop-panel="verify" role="tabpanel">
+              <p class="lp-cap">STEP 03 · 验证</p>
+              <div class="tr-user"><span>你</span><p>跑一遍测试，确认没弄坏别的东西。</p></div>
+              <div class="tr-tool"><span class="tt-name">run_terminal_command</span><span class="tt-args">{"command":"npm test"}</span><span class="tt-out">command sent to terminal · exit code 0</span></div>
+              <div class="tr-term">
+                <div><span class="t-p">➜</span> <span class="t-dim">aurora-notes</span> npm test</div>
+                <div><span class="t-dim"> ✓</span> src/signal.test.ts  <span class="t-ok">(6 tests) 14ms</span></div>
+                <div><span class="t-dim"> ✓</span> src/horizon.test.ts  <span class="t-ok">(4 tests) 31ms</span></div>
+                <div><span class="t-ok"> Test Files  2 passed (2)</span></div>
+                <div><span class="t-ok">      Tests  10 passed (10)</span>  <span class="t-dim">312ms</span></div>
+              </div>
+              <p class="tr-answer">10 项测试全部通过。改动只有一行注释，没有触及运行路径——可以提交了。</p>
             </div>
           </div>
-          <div class="pg-col">
-            <div class="pg-label">Response · 响应</div>
-            <div class="pg-out-wrap">
-              <div class="pg-out-head"><i></i><i></i><i></i><span>response · 200</span><span class="pg-status" data-pg-status>● 待发送</span></div>
-              <pre class="pg-out" data-pg-out tabindex="0" aria-live="polite"></pre>
-            </div>
-          </div>
-        </div>
-        <div class="pg-code" style="margin:0 20px 20px">
-          <div class="pg-code-tabs" role="tablist" aria-label="代码示例语言">
-            <button class="pg-code-tab is-active" type="button" role="tab" data-lang="curl" aria-selected="true">cURL</button>
-            <button class="pg-code-tab" type="button" role="tab" data-lang="py" aria-selected="false">Python</button>
-            <button class="pg-code-tab" type="button" role="tab" data-lang="js" aria-selected="false">Node.js</button>
-            <button class="pg-copy" type="button" data-pg-copy>复制代码</button>
-          </div>
-          <pre><code data-pg-code></code></pre>
         </div>
       </div>
     </div>
   </div>
 </section>
-
-<!-- ============================== NAMING FORGE ============================== -->
-<section class="section section-tight" id="forge">
-  <div class="wrap">
-    <div class="section-head" data-reveal>
-      <div class="eyebrow"><span class="sun-dot"></span>Naming Forge · 命名工坊</div>
-      <h2>把任意模型文件名丢进来，<br>看看它会得到<em>什么名字</em>。</h2>
-      <p>下面这套逻辑移植自应用内的 <b>brandMapper.js</b> 与模型市场卡片：输入一个 GGUF 文件名，实时得到它的系列、参数、档位、标签与最终品牌名。</p>
+<!-- ============================== MODELS BRIEF ============================== -->
+<section class="models-brief" id="models">
+  <div class="wrap models-grid">
+    <div class="models-copy">
+      <p class="label" data-reveal><span class="label-n">03</span><span class="label-sep"></span><span>Models &amp; Runtime</span></p>
+      <h2 data-reveal>自带本地模型，<br>对话不出这台电脑。</h2>
+      <p class="lead" data-reveal>Horizon Code 随包附带一个 0.5B 的随行模型与本地推理运行时，装完即可离线工作。需要更强的能力，再到 Horizon Models 里按需下载。</p>
+      <p class="note" data-reveal>模型只是编辑器的一部分。这里只放必要的信息，完整矩阵、命名规则与接口示例都在独立文档里。</p>
+      <div class="models-links" data-reveal>
+        <a class="tlink" href="models.html">模型与 API 文档 <span class="arr">→</span></a>
+        <a class="tlink" href="models.html#forge">命名工坊 <span class="arr">→</span></a>
+      </div>
     </div>
-
-    <div class="forge" data-reveal>
-      <div class="forge-panel" data-forge>
-        <h3>命名工坊 <span class="n">data-forge</span></h3>
-        <p>输入或粘贴任意 GGUF 文件名 —— 例如从 Hugging Face 仓库里复制下来的那一个。</p>
-        <div class="forge-input-row">
-          <input class="forge-input" type="text" data-forge-input value="qwen2.5-0.5b-instruct-q4_k_m.gguf" placeholder="qwen2.5-0.5b-instruct-q4_k_m.gguf" aria-label="模型文件名" spellcheck="false" autocomplete="off">
-          <button class="forge-go" type="button" data-forge-go>锻造名字 <span class="arr">→</span></button>
-        </div>
-        <div class="forge-chips" aria-label="示例文件名">
-          <button class="forge-chip" type="button" data-forge-example="qwen2.5-0.5b-instruct-q4_k_m.gguf">qwen2.5-0.5b-instruct-q4_k_m.gguf</button>
-          <button class="forge-chip" type="button" data-forge-example="DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf">DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf</button>
-          <button class="forge-chip" type="button" data-forge-example="mixtral-8x7b-instruct-v0.1-Q4_K_M.gguf">mixtral-8x7b-instruct-v0.1-Q4_K_M.gguf</button>
-          <button class="forge-chip" type="button" data-forge-example="Meta-Llama-3.1-8B-Instruct-fp16.gguf">Meta-Llama-3.1-8B-Instruct-fp16.gguf</button>
-          <button class="forge-chip" type="button" data-forge-example="phi-4-14b-q2_k.gguf">phi-4-14b-q2_k.gguf</button>
-        </div>
-        <div class="forge-result" aria-live="polite">
-          <div class="fr-k">Generated model name · 生成结果</div>
-          <div class="fr-name" data-forge-name>Horizon-Nova-0.5B-Turbo-Instruct</div>
-          <div class="fr-handle" data-forge-handle>model: <b>horizon-nova-0.5b-turbo-instruct</b></div>
-          <button class="fr-copy" type="button" data-forge-copy>复制模型句柄</button>
-        </div>
-        <div class="forge-steps" aria-hidden="true">
-          <div class="fstep" data-fstep="series"><span class="fk">series</span><span class="fv">Nova</span></div>
-          <div class="fstep" data-fstep="params"><span class="fk">params</span><span class="fv">0.5B</span></div>
-          <div class="fstep" data-fstep="tier"><span class="fk">tier</span><span class="fv">Turbo</span></div>
-          <div class="fstep" data-fstep="tags"><span class="fk">tags</span><span class="fv">Instruct</span></div>
-        </div>
-      </div>
-
-      <div class="forge-rules">
-        <div class="frule">
-          <span class="fr-n">壹</span>
-          <div>
-            <h4>先认系列</h4>
-            <p><code>deepseek → Photon</code>、<code>qwen → Nova</code>、<code>llama → Titan</code>、<code>mistral / mixtral → Vortex</code>、<code>phi → Eclipse</code>、<code>yi → Aurora</code>；其余全部进入兜底的 <code>Orion</code>。</p>
-          </div>
-        </div>
-        <div class="frule">
-          <span class="fr-n">贰</span>
-          <div>
-            <h4>再读参数量与结构</h4>
-            <p><code>8x7b</code> 会被换算为 56B，<code>30b-a3b</code> 识别为 30B 的 MoE；找不到参数量时写作 <code>Core</code>。</p>
-          </div>
-        </div>
-        <div class="frule">
-          <span class="fr-n">叁</span>
-          <div>
-            <h4>然后定档位</h4>
-            <p>量化标记优先：<code>q4 / q5 / q8 / int4 / int8 → Turbo</code>，<code>q2 / q3 → Lite</code>，<code>fp16 / fp32 → Elite</code>；纯精度模型按参数量落入 Nano 到 ProMax。</p>
-            <div class="tier-ladder" data-tier-list aria-label="档位体系"></div>
-          </div>
-        </div>
-        <div class="frule">
-          <span class="fr-n">肆</span>
-          <div>
-            <h4>最后补上能力标签</h4>
-            <p>带 <code>vision / vl / omni</code> 加 <code>Vision</code>；带 <code>coder / code</code> 加 <code>Coder</code>，否则带 <code>instruct / chat / it / r1</code> 等加 <code>Instruct</code>。</p>
-          </div>
-        </div>
-      </div>
+    <div class="models-spec" data-reveal>
+      <dl class="spec-list">
+        <div class="spec-row"><dt>Bundled</dt><dd>Horizon-Nova-0.5B-Turbo-Instruct · Q4_K_M · 468.6 MB</dd></div>
+        <div class="spec-row"><dt>Runtime</dt><dd>ollama · 127.0.0.1:11434 · 仅回环地址</dd></div>
+        <div class="spec-row"><dt>Interface</dt><dd>暂时开放模型接口，可直接通过 API 接口调用</dd></div>
+        <div class="spec-row"><dt>Status</dt><dd>自研模型处于开发者测试阶段</dd></div>
+        <div class="spec-row"><dt>Swap</dt><dd>Horizon Models → 下载 Q4 GGUF → 自动注册 → 状态栏切换</dd></div>
+      </dl>
     </div>
   </div>
 </section>
 
 <!-- ============================== CTA ============================== -->
-<section class="section section-tight">
-  <div class="wrap">
-    <div class="cta-card" data-reveal="scale">
-      <div class="eyebrow"><span class="sun-dot"></span>Get Horizon Code</div>
-      <h2>把地平线，<em>装进你的电脑。</em></h2>
-      <p>Windows 10 / 11 x64 首个公开版本已发布。完整压缩包按 2 GiB 上限拆成两个分卷，附带一键合并脚本与全部 SHA-256 校验值。</p>
-      <div class="hero-ctas">
-        <a class="btn btn-sun btn-lg" href="download.html" data-magnet="8">前往下载中心 <span class="arr">→</span></a>
-        <a class="btn btn-ghost btn-lg" href="models.html">阅读模型文档 <span class="arr">↘</span></a>
+<section class="cta" id="get">
+  <div class="wrap cta-inner">
+    <h2 data-reveal-lines>
+      <span class="lm"><span class="lt" style="--i:0">准备好，</span></span>
+      <span class="lm"><span class="lt" style="--i:1">让它动手了<span class="dot">。</span></span></span>
+    </h2>
+    <div class="cta-side">
+      <p data-reveal>Windows 10 / 11 x64。安装包内置运行时与随行模型，<b>装完即可离线对话、改代码</b>。完整包 2.40 GB，分两卷提供，附合并脚本与 SHA-256 校验。</p>
+      <div class="cta-btns" data-reveal>
+        <a class="btn btn-accent" href="download.html">下载 Windows 版 <span class="arr">→</span></a>
+        <a class="btn btn-outline-light" href="download.html#verify">分卷与校验说明</a>
       </div>
-      <div class="cta-meta">Windows 10 / 11 x64 · v1.126.0 · 2.40 GB 分卷 + 216.3 MB 主程序 · SHA-256 已公布</div>
     </div>
   </div>
 </section>
@@ -641,59 +384,49 @@
 
 <!-- ============================== FOOTER ============================== -->
 <footer class="footer">
-  <div class="wrap-wide">
+  <div class="wrap">
     <div class="footer-top">
-      <div>
+      <div class="footer-brand">
         <a class="brand" href="index.html" aria-label="Horizon Code 首页">
-          <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgF" x1="8" y1="40" x2="56" y2="14" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F6B65C"/><stop offset=".5" stop-color="#E2743B"/><stop offset="1" stop-color="#7C5CE0"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#FBF5E9"/><path d="M14 42a18 18 0 0 1 36 0Z" fill="url(#lgF)"/><rect x="10" y="44.5" width="44" height="3.2" rx="1.6" fill="#231910"/><rect x="18" y="50.6" width="28" height="2.6" rx="1.3" fill="#231910" opacity=".55"/><rect x="25" y="56" width="14" height="2.2" rx="1.1" fill="#231910" opacity=".3"/></svg>
+          <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#14120F"/><path d="M17 41a15 15 0 0 1 30 0Z" fill="#E0522A"/><rect x="13" y="43" width="38" height="3.4" rx="1.7" fill="#F6F2EA"/><rect x="20" y="50.5" width="24" height="2.6" rx="1.3" fill="#F6F2EA" opacity=".45"/></svg>
           <b>Horizon</b><span>Code</span>
         </a>
-        <p class="footer-about">本地优先的 AI 代码编辑器。把运行时、模型与工具调用一起装进安装包，让代码与对话留在本机。</p>
+        <p class="footer-about">本地优先的 AI 代码编辑器。读文件、改代码、跑终端、搜仓库，都在同一个窗口里完成，每一步由你确认。</p>
       </div>
       <div class="footer-col">
         <h5>产品</h5>
+        <a href="#features">能力</a>
+        <a href="#loop">工作流</a>
         <a href="download.html">下载中心</a>
-        <a href="index.html#features">能力全景</a>
-        <a href="index.html#models">模型矩阵</a>
-        <a href="index.html#forge">命名工坊</a>
+        <a href="download.html#verify">分卷与校验</a>
       </div>
       <div class="footer-col">
         <h5>模型</h5>
-        <a href="index.html#nova">Horizon-Nova</a>
-        <a href="models.html">模型文档</a>
-        <a href="index.html#api">模型 API</a>
-        <a href="models.html#preview">开发者测试声明</a>
+        <a href="models.html">模型与 API 文档</a>
+        <a href="models.html#playground">接口演示</a>
+        <a href="models.html#forge">命名工坊</a>
+        <a href="models.html#series">命名系列</a>
       </div>
       <div class="footer-col">
         <h5>项目</h5>
         <a href="https://github.com/skyline-horizon/skyline-horizon.github.io" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
-        <a href="https://github.com/skyline-horizon/skyline-horizon.github.io/releases" target="_blank" rel="noopener">Release 资产 ↗</a>
+        <a href="https://github.com/skyline-horizon/skyline-horizon.github.io/releases/tag/v1.126.0" target="_blank" rel="noopener">Release v1.126.0 ↗</a>
         <a href="https://github.com/skyline-horizon/skyline-horizon.github.io/issues" target="_blank" rel="noopener">问题反馈 ↗</a>
       </div>
     </div>
-    <div class="footer-giant" aria-hidden="true">
-      <svg viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <linearGradient id="fg1" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#F6B65C"/><stop offset=".45" stop-color="#E2743B"/><stop offset="1" stop-color="#7C5CE0"/>
-          </linearGradient>
-        </defs>
-        <text x="600" y="168" text-anchor="middle" textLength="1150" lengthAdjust="spacingAndGlyphs" font-family="'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="200" letter-spacing="-4" fill="url(#fg1)" opacity=".92">HORIZON CODE</text>
-      </svg>
-    </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> Horizon Code · 保留所有权利</span>
-      <span class="sig">Skyline Engineering · Skyline Horizon</span>
+      <span>© <span data-year>2026</span> Horizon Code · 基于 Visual Studio Code 构建并遵循 MIT 许可</span>
+      <span class="sig">Skyline Engineering · Paper &amp; Ink</span>
     </div>
-    <p class="footer-disclaimer">说明：Horizon Code 基于开源编辑器 Visual Studio Code 构建并遵循其 MIT 许可；Horizon-Nova、Horizon Models、Horizon Chat 与 Horizon Light 为 Horizon 项目新增模块。模型接口暂时开放、可直接通过 API 接口调用；自研模型处于开发者测试阶段，输出与接口细节可能随版本调整。Horizon Code 与 Microsoft、Ollama、Continue 等第三方无隶属或背书关系。</p>
+    <p class="footer-disclaimer">Horizon Code 与 Microsoft Corporation 无关联，亦未获其背书。模型接口暂时开放，可直接通过 API 接口调用；自研模型处于开发者测试阶段，输出可能不准确，请自行核对。Horizon Models 中的名称仅用于演示本地命名规则，第三方模型版权归各自作者所有。</p>
   </div>
 </footer>
 
 <script src="assets/js/data.js"></script>
 <script src="assets/js/motion.js"></script>
 <script src="assets/js/forge.js"></script>
-<script src="assets/js/api.js"></script>
 <script src="assets/js/app-demo.js"></script>
+<script src="assets/js/loop.js"></script>
 <script src="assets/js/site.js"></script>
 </body>
 </html>
