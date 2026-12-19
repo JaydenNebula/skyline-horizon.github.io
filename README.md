@@ -13,7 +13,7 @@ index.html          首页（交互式产品窗口、能力全景、模型矩阵
 download.html       下载中心（完整包分卷、Horizon.exe、合并脚本、SHA-256、四步安装、FAQ）
 models.html         模型与 API 文档（端点参考、参数、在线调试、命名规范、开发者测试声明）
 404.html            定制 404
-assets/css/site.css 奶油白设计系统与动效
+assets/css/site.css Daybreak 设计系统：奶油白纸面、近黑墨色、单一日出橙红强调、胶囊几何与克制留白
 assets/js/           data / motion(FLIP) / forge(命名算法) / api(接口演示) / app-demo(交互窗口) / site
 ```
 

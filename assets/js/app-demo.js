@@ -16,7 +16,8 @@
   });
 
   /* ======================================================================
-     1. Hero horizon canvas — sun, hills, drifting motes, pointer parallax
+     1. Hero horizon canvas — a calm daybreak haze behind the product window
+     (soft warm bloom, one hairline horizon arc, sparse drifting motes)
      ====================================================================== */
   function initHorizon() {
     var hero = H.qs('.hero');
@@ -37,86 +38,64 @@
       canvas.style.width = W + 'px'; canvas.style.height = Ht + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       motes = [];
-      var n = W < 720 ? 22 : 44;
+      var n = W < 720 ? 10 : 22;
       for (var i = 0; i < n; i++) {
-        motes.push({ x: Math.random() * W, y: Math.random() * Ht, r: 0.8 + Math.random() * 2.2, s: 0.12 + Math.random() * 0.4, p: Math.random() * Math.PI * 2, a: 0.15 + Math.random() * 0.45 });
+        motes.push({
+          x: Math.random() * W, y: Math.random() * Ht,
+          r: 0.6 + Math.random() * 1.3, s: 0.04 + Math.random() * 0.12,
+          p: Math.random() * Math.PI * 2, a: 0.10 + Math.random() * 0.22
+        });
       }
       draw();
     }
 
-    function hill(yBase, amp, freq, phase, color) {
-      ctx.beginPath();
-      ctx.moveTo(0, Ht);
-      for (var x = 0; x <= W; x += 14) {
-        var u = x / W;
-        var y = yBase + Math.sin(u * freq + phase) * amp + Math.sin(u * freq * 2.3 + phase * 1.7) * amp * 0.38;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(W, Ht);
-      ctx.closePath();
-      ctx.fillStyle = color;
-      ctx.fill();
-    }
-
     function draw() {
       ctx.clearRect(0, 0, W, Ht);
-      var horizon = Ht * 0.58;
-      var sunX = W * 0.5 + px * 46;
-      var sunR = Math.min(230, Math.max(120, W * 0.14));
-      var rise = sunR * (0.62 + sy * 0.5) - (py * 10);
-      var sunY = horizon - sunR * 0.42 - (1 - sy) * 0 + (1 - (0.62 + sy * 0.5)) * sunR * 0.85 + rise * 0.35;
 
-      /* solar halo */
-      var halo = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, sunR * 2.6);
-      halo.addColorStop(0, 'rgba(255, 205, 130, 0.55)');
-      halo.addColorStop(0.35, 'rgba(246, 170, 100, 0.26)');
-      halo.addColorStop(0.7, 'rgba(219, 130, 170, 0.10)');
-      halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.fillStyle = halo;
+      /* warm sunrise bloom rising from behind the window */
+      var cx = W * 0.5 + px * 28;
+      var cy = Ht * 0.88 - sy * Ht * 0.10 + py * 8;
+      var R = Math.max(W, Ht) * 0.62;
+      var glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+      glow.addColorStop(0, 'rgba(255, 203, 146, 0.40)');
+      glow.addColorStop(0.26, 'rgba(244, 163, 106, 0.21)');
+      glow.addColorStop(0.55, 'rgba(214, 112, 118, 0.075)');
+      glow.addColorStop(1, 'rgba(251, 249, 245, 0)');
+      ctx.fillStyle = glow;
       ctx.fillRect(0, 0, W, Ht);
 
-      /* sun disc (clipped softly by horizon haze) */
-      var disc = ctx.createLinearGradient(sunX, sunY - sunR, sunX, sunY + sunR);
-      disc.addColorStop(0, '#FBD08A');
-      disc.addColorStop(0.45, '#EE8E4C');
-      disc.addColorStop(0.78, '#D8673F');
-      disc.addColorStop(1, '#8A5AD9');
+      /* a whisper of cool counter-light, upper right */
+      var cool = ctx.createRadialGradient(W * 0.88 + px * 16, Ht * 0.08, 0, W * 0.88 + px * 16, Ht * 0.08, W * 0.44);
+      cool.addColorStop(0, 'rgba(122, 104, 222, 0.065)');
+      cool.addColorStop(1, 'rgba(122, 104, 222, 0)');
+      ctx.fillStyle = cool;
+      ctx.fillRect(0, 0, W, Ht);
+
+      /* one hairline horizon arc, wide and quiet */
+      var lineY = Ht * 0.615 + sy * 18;
+      var lg = ctx.createLinearGradient(0, 0, W, 0);
+      lg.addColorStop(0, 'rgba(214, 71, 27, 0)');
+      lg.addColorStop(0.5, 'rgba(214, 71, 27, 0.15)');
+      lg.addColorStop(1, 'rgba(214, 71, 27, 0)');
       ctx.save();
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.fillStyle = disc;
-      ctx.filter = 'blur(0.4px)';
-      ctx.fill();
+      ctx.ellipse(cx, lineY + Ht * 0.52, W * 0.62, Ht * 0.44, 0, Math.PI * 1.09, Math.PI * 1.91);
+      ctx.stroke();
       ctx.restore();
 
-      /* soft clouds / horizon haze bands */
-      for (var b = 0; b < 3; b++) {
-        var by = horizon - 150 - b * 46 + Math.sin(t * 0.2 + b) * 6;
-        var g = ctx.createLinearGradient(0, by - 18, 0, by + 18);
-        g.addColorStop(0, 'rgba(255, 250, 240, 0)');
-        g.addColorStop(0.5, 'rgba(255, 248, 236, ' + (0.34 - b * 0.08) + ')');
-        g.addColorStop(1, 'rgba(255, 250, 240, 0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(W * (0.08 + b * 0.12) + Math.sin(t * 0.12 + b * 2) * 20 + px * (10 + b * 6), by, W * (0.84 - b * 0.16), 36);
-      }
-
-      /* far ridges */
-      hill(horizon - 26 + sy * 26, 26, 5.2, 0.6 + px * 0.25, 'rgba(214, 150, 128, 0.34)');
-      hill(horizon + 6 + sy * 18, 34, 4.1, 2.1 + px * 0.4, 'rgba(190, 118, 96, 0.34)');
-      hill(horizon + 54 + sy * 12, 30, 3.4, 4.0 + px * 0.55, 'rgba(150, 86, 68, 0.30)');
-
-      /* drifting light motes */
+      /* sparse drifting motes, breathing slowly */
       for (var i = 0; i < motes.length; i++) {
         var m = motes[i];
-        var mx = (m.x + Math.sin(t * m.s + m.p) * 26 + px * 16) % W;
+        var mx = (m.x + Math.sin(t * m.s * 3 + m.p) * 18 + px * 10) % W;
         if (mx < 0) mx += W;
-        var my = m.y - ((t * m.s * 12) % (Ht + 40)) + 20;
-        if (my < -20) my += Ht + 40;
-        var tw = 0.55 + 0.45 * Math.sin(t * 0.9 + m.p);
+        var my = m.y - ((t * m.s * 9) % (Ht + 30)) + 15;
+        if (my < -15) my += Ht + 30;
+        var tw = 0.55 + 0.45 * Math.sin(t * 0.7 + m.p);
         ctx.beginPath();
-        ctx.arc(mx, my, m.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 214, 150, ' + (m.a * tw) + ')';
+        ctx.arc(mx, my, m.r + (m.r > 1.6 ? 2.2 : 0), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(216, 128, 72, ' + (m.a * tw * (m.r > 1.6 ? 0.25 : 1)) + ')';
         ctx.fill();
       }
     }
