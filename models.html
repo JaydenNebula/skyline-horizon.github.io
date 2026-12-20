@@ -7,7 +7,7 @@
 <meta name="description" content="Horizon Code 模型与 API 文档：端点参考、参数说明、在线调试、模型命名规范与命名系列。模型接口暂时开放，可直接通过 API 接口调用；自研模型处于开发者测试阶段。">
 <meta name="theme-color" content="#F6F2EA">
 <meta property="og:title" content="模型与 API 文档 — Horizon Code">
-<meta property="og:description" content="本地端点 127.0.0.1:11434：端点、参数、在线调试、命名工坊与系列矩阵。">
+<meta property="og:description" content="本地端点 127.0.0.1:11434：端点、参数、在线调试、命名与型号拼装与系列矩阵。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://skyline-horizon.github.io/models.html">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -70,7 +70,7 @@
     <a href="#endpoints"><span>03</span>端点参考</a>
     <a href="#params"><span>04</span>参数与响应</a>
     <a href="#playground"><span>05</span>在线调试</a>
-    <a href="#forge"><span>06</span>命名工坊</a>
+    <a href="#forge"><span>06</span>命名与型号拼装</a>
     <a href="#series"><span>07</span>系列矩阵</a>
     <a href="#nova"><span>08</span>自研模型</a>
     <a href="#status"><span>09</span>测试声明</a>
@@ -220,12 +220,108 @@
       </div>
     </section>
     <section class="doc-sec" id="forge">
-      <h2><span class="hnum">06</span>命名工坊</h2>
-      <p>Horizon Code 会把模型市场里的仓库名重写成统一的品牌名：<code>Horizon-&lt;系列&gt;-&lt;参数量&gt;&lt;档位&gt;[标签…]</code>。不管底层是 Qwen 还是 Llama，你在状态栏、模型选择器、日志与 API 里看到的是同一套可读的名字；模型句柄则是其全小写形式。</p>
-      <div class="forge forge-doc" style="margin-top:26px">
+      <h2><span class="hnum">06</span>命名规则与型号拼装</h2>
+      <p>模型商城提供大量可直接下载使用的本地模型——Qwen、Llama、DeepSeek 等开源权重都在其中，你可以按需要下载到本地运行。下面这套 <code>Horizon-&lt;系列&gt;-&lt;参数量&gt;&lt;档位&gt;[标签…]</code> 命名规则，是我们为<strong>未来自研模型</strong>预留的命名体系；自研模型当前仍处于开发者测试阶段，先把规则开放给你体验。</p>
+      <div class="callout warn">
+        <span class="co-ico">!</span>
+        <div>
+          <div class="co-t">商城模型与自研模型是两件事</div>
+          <div class="co-d">商城里的第三方模型沿用上游来源，不会被重新命名；系列与档位只描述我们未来自研模型的命名方式。拼装器给出的表现是基于参数量、精度与标签的静态估算，不是实测跑分。</div>
+        </div>
+      </div>
+
+      <div class="forge-builder" data-builder>
+        <div class="fb-head">
+          <div>
+            <div class="fb-kicker">MODEL BUILDER · 自研型号拼装器</div>
+            <h3>拼一个你喜欢的 Horizon 型号 <span class="fb-live">LIVE</span></h3>
+            <p>选择系列、参数量、精度与标签，实时生成型号名，并预估它大致能达到的水平。</p>
+          </div>
+        </div>
+
+        <div class="fb-controls">
+          <div>
+            <span class="fb-label">01 · 系列 SERIES</span>
+            <div class="fb-series" data-builder-series role="group" aria-label="选择系列">
+              <button type="button" class="is-active" data-series="Nova" aria-pressed="true">Nova</button>
+              <button type="button" data-series="Photon" aria-pressed="false">Photon</button>
+              <button type="button" data-series="Titan" aria-pressed="false">Titan</button>
+              <button type="button" data-series="Vortex" aria-pressed="false">Vortex</button>
+              <button type="button" data-series="Eclipse" aria-pressed="false">Eclipse</button>
+              <button type="button" data-series="Aurora" aria-pressed="false">Aurora</button>
+              <button type="button" data-series="Orion" aria-pressed="false">Orion</button>
+            </div>
+          </div>
+          <div>
+            <div class="fb-row">
+              <label>
+                <span class="fb-label">02 · 参数量 PARAMS</span>
+                <select class="fb-select" data-builder-params aria-label="选择参数量">
+                  <option value="0.5">0.5B · 随行</option>
+                  <option value="3">3B · 轻量</option>
+                  <option value="7" selected>7B · 常用</option>
+                  <option value="8">8B · 专业起点</option>
+                  <option value="14">14B · 高阶</option>
+                  <option value="30">30B · 大型</option>
+                  <option value="70">70B · 旗舰</option>
+                </select>
+              </label>
+              <label>
+                <span class="fb-label">03 · 精度 QUANT</span>
+                <select class="fb-select" data-builder-quant aria-label="选择量化精度">
+                  <option value="Q4" selected>Q4_K_M · Turbo</option>
+                  <option value="Q2">Q2_K · Lite</option>
+                  <option value="Q5">Q5_K_M · Turbo</option>
+                  <option value="Q8">Q8_0 · Turbo</option>
+                  <option value="FP16">FP16 · Elite</option>
+                  <option value="auto">按参数量自动</option>
+                </select>
+              </label>
+            </div>
+            <span class="fb-label">04 · 标签 TAGS</span>
+            <div class="fb-tags" data-builder-tags role="group" aria-label="选择能力标签">
+              <button type="button" class="is-active" data-tag="Coder" aria-pressed="true">Coder</button>
+              <button type="button" data-tag="Instruct" aria-pressed="false">Instruct</button>
+              <button type="button" data-tag="Vision" aria-pressed="false">Vision</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fb-output">
+          <div class="fb-name-card">
+            <div class="fb-k">GENERATED MODEL NAME · 生成的型号名</div>
+            <div class="fb-name" data-builder-name aria-live="polite">Horizon-Nova-7B-Turbo-Coder</div>
+            <div class="fb-handle">model: <b data-builder-handle>horizon-nova-7b-turbo-coder</b></div>
+            <div class="fb-parts" data-builder-parts>
+              <span class="fb-part">series <b>Nova</b></span>
+              <span class="fb-part">params <b>7B</b></span>
+              <span class="fb-part">tier <b>Turbo</b></span>
+              <span class="fb-part">tags <b>Coder</b></span>
+            </div>
+          </div>
+          <div class="fb-estimate">
+            <div class="fb-k">ESTIMATED PROFILE · 预估表现</div>
+            <div class="fb-verdict"><span data-builder-verdict>均衡日常</span><small data-builder-focus>偏代码生成与编辑 · 综合 68 / 100</small></div>
+            <div class="fb-bars">
+              <div class="fb-bar" data-bar="code"><span>代码能力</span><span class="fb-track"><i class="fb-fill"></i></span><span class="fb-num">0</span></div>
+              <div class="fb-bar" data-bar="reason"><span>推理对话</span><span class="fb-track"><i class="fb-fill"></i></span><span class="fb-num">0</span></div>
+              <div class="fb-bar" data-bar="speed"><span>应答速度</span><span class="fb-track"><i class="fb-fill"></i></span><span class="fb-num">0</span></div>
+              <div class="fb-bar" data-bar="memory"><span>内存友好</span><span class="fb-track"><i class="fb-fill"></i></span><span class="fb-num">0</span></div>
+            </div>
+            <div class="fb-meta">
+              <span>预计占用 <b data-builder-ram>约 4.5 GB</b></span>
+              <span>建议硬件 <b data-builder-hardware>8 GB 内存</b></span>
+            </div>
+            <p class="fb-note">以上为静态估算，实际表现取决于模型训练质量、上下文长度与本地硬件；不代表任何基准测试结果。</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="fb-subtitle">商城里的现成模型也可以用文件名反查统一展示名：</p>
+      <div class="forge forge-doc" style="margin-top:14px">
         <div class="forge-panel" data-forge>
-          <h3>现场试一下 brandMapper <span class="n">naming forge</span></h3>
-          <p>输入任意 GGUF 文件名，查看它会被怎样命名。</p>
+          <h3>文件名反查 <span class="n">marketplace names</span></h3>
+          <p>输入商城中的任意 GGUF 文件名，查看它在 Horizon Code 里的统一展示名。</p>
           <div class="forge-input-row">
             <input class="forge-input" type="text" data-forge-input value="Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf" placeholder="Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf" aria-label="GGUF 文件名" spellcheck="false" autocomplete="off">
             <button class="forge-go" type="button" data-forge-go>锻造名字 <span>→</span></button>
@@ -342,7 +438,7 @@
   <div class="page-cta-row" data-reveal>
     <a class="btn btn-primary" href="download.html">下载 Horizon Code <span class="arr">→</span></a>
     <a class="btn btn-ghost" href="#top">返回页首</a>
-    <a class="tlink" href="#forge" style="margin-left:6px">打开命名工坊 <span class="arr">↑</span></a>
+    <a class="tlink" href="#forge" style="margin-left:6px">打开型号拼装器 <span class="arr">↑</span></a>
   </div>
 </div>
 </main>
@@ -368,7 +464,7 @@
         <h5>模型</h5>
         <a href="#overview">接口概览</a>
         <a href="#playground">在线调试</a>
-        <a href="#forge">命名工坊</a>
+        <a href="#forge">型号拼装器</a>
         <a href="#series">命名系列</a>
       </div>
       <div class="footer-col">

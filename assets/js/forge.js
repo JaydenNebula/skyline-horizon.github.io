@@ -170,6 +170,139 @@
     });
   }
 
+  /* --------------------------------------------------------------- model builder */
+  var QUANTS = {
+    Q2: { bits: 2.5, tier: 'Lite', speed: 8, quality: -8 },
+    Q4: { bits: 4.5, tier: 'Turbo', speed: 0, quality: 0 },
+    Q5: { bits: 5.5, tier: 'Turbo', speed: -3, quality: 3 },
+    Q8: { bits: 8.5, tier: 'Turbo', speed: -11, quality: 6 },
+    FP16: { bits: 16, tier: 'Elite', speed: -22, quality: 8 }
+  };
+
+  function autoTier(b) {
+    return b >= 70 ? 'ProMax' : b >= 41 ? 'Ultra' : b >= 21 ? 'Max' : b >= 8 ? 'Pro' : b >= 3 ? 'Micro' : 'Nano';
+  }
+
+  function clampScore(v) { return Math.max(8, Math.min(99, Math.round(v))); }
+
+  /* Static estimates only: derived from parameter count, weight precision and tags. */
+  F.buildModel = function (opts) {
+    var o = opts || {};
+    var series = o.series || 'Nova';
+    var b = Number(o.params) || 0.5;
+    var q = QUANTS[o.quant] || null;
+    var tags = (o.tags || []).filter(Boolean);
+    var tier = q ? q.tier : autoTier(b);
+    var bits = q ? q.bits : 4.5;
+    var display = ['Horizon', series, fmtNum(b) + 'B', tier].concat(tags).join('-');
+    var scale = Math.log10(1 + b) / Math.log10(71);
+    var quality = q ? q.quality : 0;
+    var speed = q ? q.speed : 0;
+    var scores = {
+      code: clampScore(28 + 58 * scale + quality + (tags.indexOf('Coder') >= 0 ? 17 : 0) - (tags.indexOf('Vision') >= 0 ? 5 : 0)),
+      reason: clampScore(24 + 62 * scale + quality + (tags.indexOf('Instruct') >= 0 ? 16 : 0)),
+      speed: clampScore(98 - 66 * scale + speed),
+      memory: clampScore(97 - 72 * scale - (bits - 4.5) * 2)
+    };
+    var overall = Math.round(scores.code * .28 + scores.reason * .30 + scores.speed * .20 + scores.memory * .22);
+    var verdict = overall >= 80 ? '旗舰级推理' : overall >= 68 ? '高能力专业' : overall >= 55 ? '均衡日常' : overall >= 40 ? '轻量随行' : '极轻量尝鲜';
+    var focus = tags.indexOf('Coder') >= 0 ? '偏代码生成与编辑' : tags.indexOf('Instruct') >= 0 ? '偏对话与指令遵循' : tags.indexOf('Vision') >= 0 ? '带视觉输入的通用模型' : '通用基础模型';
+    var ram = b * bits / 8 * 1.15;
+    var ramText = '约 ' + (ram < 10 ? ram.toFixed(1) : Math.round(ram)) + ' GB';
+    var hardware = ram <= 2 ? '4 GB 内存' : ram <= 6 ? '8 GB 内存' : ram <= 14 ? '16 GB 内存' : ram <= 30 ? '32 GB 内存' : '64 GB 内存或多卡';
+    return {
+      display: display, handle: display.toLowerCase(), series: series, params: b, tier: tier, tags: tags,
+      scores: scores, overall: overall, verdict: verdict, focus: focus, ramText: ramText, hardware: hardware
+    };
+  };
+
+  function initBuilder() {
+    H.qsa('[data-builder]').forEach(function (root) {
+      var state = { series: 'Nova', params: 7, quant: 'Q4', tags: ['Coder'] };
+      var nameEl = H.qs('[data-builder-name]', root);
+      var handleEl = H.qs('[data-builder-handle]', root);
+      var partsEl = H.qs('[data-builder-parts]', root);
+      var verdictEl = H.qs('[data-builder-verdict]', root);
+      var focusEl = H.qs('[data-builder-focus]', root);
+      var ramEl = H.qs('[data-builder-ram]', root);
+      var hwEl = H.qs('[data-builder-hardware]', root);
+      var seriesBtns = H.qsa('[data-builder-series] button', root);
+      var tagBtns = H.qsa('[data-builder-tags] button', root);
+      var paramsSel = H.qs('[data-builder-params]', root);
+      var quantSel = H.qs('[data-builder-quant]', root);
+      if (!nameEl || !paramsSel || !quantSel) return;
+
+      var render = function (dir) {
+        var m = F.buildModel(state);
+        H.swapText(nameEl, m.display, dir || 1);
+        if (handleEl) handleEl.textContent = m.handle;
+        if (partsEl) {
+          partsEl.innerHTML = [
+            ['series', m.series], ['params', fmtNum(m.params) + 'B'],
+            ['tier', m.tier], ['tags', m.tags.length ? m.tags.join(' + ') : '—']
+          ].map(function (p) { return '<span class="fb-part">' + p[0] + ' <b>' + p[1] + '</b></span>'; }).join('');
+        }
+        if (verdictEl) verdictEl.textContent = m.verdict;
+        if (focusEl) focusEl.textContent = m.focus + ' · 综合 ' + m.overall + ' / 100';
+        H.qsa('[data-bar]', root).forEach(function (bar) {
+          var key = bar.getAttribute('data-bar');
+          var val = m.scores[key] || 0;
+          var fill = H.qs('.fb-fill', bar);
+          var num = H.qs('.fb-num', bar);
+          if (num) num.textContent = String(val);
+          if (fill) {
+            var apply = function () { fill.style.width = val + '%'; };
+            if (window.requestAnimationFrame) window.requestAnimationFrame(apply); else apply();
+          }
+        });
+        if (ramEl) ramEl.textContent = m.ramText;
+        if (hwEl) hwEl.textContent = m.hardware;
+        root._builderResult = m;
+      };
+
+      seriesBtns.forEach(function (btn, i) {
+        btn.addEventListener('click', function () {
+          var prevIdx = seriesBtns.findIndex(function (b) { return b.getAttribute('data-series') === state.series; });
+          state.series = btn.getAttribute('data-series');
+          seriesBtns.forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          render(i >= prevIdx ? 1 : -1);
+        });
+      });
+
+      tagBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var tag = btn.getAttribute('data-tag');
+          var on = state.tags.indexOf(tag) >= 0;
+          if (on) state.tags = state.tags.filter(function (t) { return t !== tag; });
+          else {
+            if (tag === 'Coder') state.tags = state.tags.filter(function (t) { return t !== 'Instruct'; });
+            if (tag === 'Instruct') state.tags = state.tags.filter(function (t) { return t !== 'Coder'; });
+            state.tags.push(tag);
+          }
+          btn.classList.toggle('is-active', !on);
+          btn.setAttribute('aria-pressed', on ? 'false' : 'true');
+          H.qsa('[data-builder-tags] button', root).forEach(function (b) {
+            var t = b.getAttribute('data-tag');
+            if (b === btn) return;
+            if ((tag === 'Coder' && t === 'Instruct') || (tag === 'Instruct' && t === 'Coder')) {
+              b.classList.remove('is-active');
+              b.setAttribute('aria-pressed', 'false');
+            }
+          });
+          render(1);
+        });
+      });
+
+      paramsSel.addEventListener('change', function () { state.params = Number(paramsSel.value); render(1); });
+      quantSel.addEventListener('change', function () { state.quant = quantSel.value; render(1); });
+      render(1);
+    });
+  }
+
   /* ------------------------------------------------------------ series explorer */
   function renderSeriesDetail(card, s, idx) {
     var ruleSrc = s.samples[0];
@@ -254,6 +387,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     initTierLadder();
+    initBuilder();
     initForge();
     initSeries();
   });
