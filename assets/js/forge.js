@@ -24,7 +24,11 @@
   function fmtNum(n) { return Number.isInteger(n) ? String(n) : String(n).replace(/0+$/, '').replace(/\.$/, ''); }
 
   function parseParams(lower) {
-    var m = lower.match(/(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)b/);
+    var m = lower.match(/(\d+(?:\.\d+)?)t(?:-)?a(\d+(?:\.\d+)?)b/);
+    if (m) { var tb0 = parseFloat(m[1]) * 1000; return { display: fmtParams(tb0), billions: tb0, isMoE: true }; }
+    m = lower.match(/(\d+(?:\.\d+)?)t(?![a-z0-9])/);
+    if (m) { var tb1 = parseFloat(m[1]) * 1000; return { display: fmtParams(tb1), billions: tb1, isMoE: false }; }
+    m = lower.match(/(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)b/);
     if (m) {
       var total = parseFloat(m[1]) * parseFloat(m[2]);
       return { display: fmtNum(total) + 'B', billions: total, isMoE: true };
@@ -179,46 +183,87 @@
     FP16: { bits: 16, tier: 'Elite', speed: -22, quality: 8 }
   };
 
+  /* Real 2026 scale: dense flagships ~405B; open MoE leaders reach 2.8T total
+     with only ~100B active per token. Tera is a planned tier for self-developed
+     trillion-class models; the shipped app's brandMapper stops at ProMax. */
   function autoTier(b) {
-    return b >= 70 ? 'ProMax' : b >= 41 ? 'Ultra' : b >= 21 ? 'Max' : b >= 8 ? 'Pro' : b >= 3 ? 'Micro' : 'Nano';
+    return b >= 1000 ? 'Tera' : b >= 70 ? 'ProMax' : b >= 41 ? 'Ultra' : b >= 21 ? 'Max' : b >= 8 ? 'Pro' : b >= 3 ? 'Micro' : 'Nano';
+  }
+
+  /* Display params in B below 1000, in T at/above a trillion. */
+  function fmtParams(b) {
+    if (b >= 1000) {
+      var t = b / 1000;
+      return (Math.abs(t - Math.round(t)) < 0.001 ? String(Math.round(t)) : t.toFixed(1).replace(/\.0$/, '')) + 'T';
+    }
+    return fmtNum(b) + 'B';
   }
 
   function clampScore(v) { return Math.max(8, Math.min(99, Math.round(v))); }
 
-  /* Static estimates only: derived from parameter count, weight precision and tags. */
+  /* Static estimates only: total params drive memory, active params drive speed
+     and reasoning. MoE activation ratio is derived from a real 2026 baseline. */
   F.buildModel = function (opts) {
     var o = opts || {};
     var series = o.series || 'Nova';
     var b = Number(o.params) || 0.5;
     var q = QUANTS[o.quant] || null;
     var tags = (o.tags || []).filter(Boolean);
+    var moe = o.arch === 'moe';
     var tier = q ? q.tier : autoTier(b);
     var bits = q ? q.bits : 4.5;
-    var display = ['Horizon', series, fmtNum(b) + 'B', tier].concat(tags).join('-');
-    var scale = Math.log10(1 + b) / Math.log10(71);
+
+    /* Active params: auto ratio reflects real sparse models (1T~32B, 2.8T~104B). */
+    var active;
+    if (!moe) active = b;
+    else if (o.active && o.active !== 'auto') active = Math.min(b, Number(o.active) || b);
+    else active = b >= 1000 ? Math.round(b * 0.037) : b >= 200 ? Math.round(b * 0.07) : Math.round(b * 0.22);
+    active = Math.max(0.5, Math.min(b, active));
+
+    var paramsLabel = fmtParams(b);
+    var activeLabel = fmtParams(active);
+    var archLabel = moe ? 'MoE-A' + activeLabel : 'Dense';
+    var display = ['Horizon', series, paramsLabel, tier].concat(tags).join('-');
+    var handle = ['horizon', series, paramsLabel, tier].concat(tags).join('-').toLowerCase();
+
+    /* Capability scales with active params; memory friendliness with total params. */
+    var capScale = Math.log10(1 + active) / Math.log10(106);
+    var memScale = Math.log10(1 + b) / Math.log10(2801);
     var quality = q ? q.quality : 0;
     var speed = q ? q.speed : 0;
     var scores = {
-      code: clampScore(28 + 58 * scale + quality + (tags.indexOf('Coder') >= 0 ? 17 : 0) - (tags.indexOf('Vision') >= 0 ? 5 : 0)),
-      reason: clampScore(24 + 62 * scale + quality + (tags.indexOf('Instruct') >= 0 ? 16 : 0)),
-      speed: clampScore(98 - 66 * scale + speed),
-      memory: clampScore(97 - 72 * scale - (bits - 4.5) * 2)
+      code: clampScore(28 + 58 * capScale + quality + (tags.indexOf('Coder') >= 0 ? 17 : 0) - (tags.indexOf('Vision') >= 0 ? 5 : 0)),
+      reason: clampScore(24 + 62 * capScale + quality + (tags.indexOf('Instruct') >= 0 ? 16 : 0)),
+      speed: clampScore(98 - 66 * capScale + speed + (moe ? 9 : 0)),
+      memory: clampScore(97 - 82 * memScale - (bits - 4.5) * 2)
     };
     var overall = Math.round(scores.code * .28 + scores.reason * .30 + scores.speed * .20 + scores.memory * .22);
     var verdict = overall >= 80 ? '旗舰级推理' : overall >= 68 ? '高能力专业' : overall >= 55 ? '均衡日常' : overall >= 40 ? '轻量随行' : '极轻量尝鲜';
     var focus = tags.indexOf('Coder') >= 0 ? '偏代码生成与编辑' : tags.indexOf('Instruct') >= 0 ? '偏对话与指令遵循' : tags.indexOf('Vision') >= 0 ? '带视觉输入的通用模型' : '通用基础模型';
+
+    /* All expert weights must fit in memory: base on total params. */
     var ram = b * bits / 8 * 1.15;
-    var ramText = '约 ' + (ram < 10 ? ram.toFixed(1) : Math.round(ram)) + ' GB';
-    var hardware = ram <= 2 ? '4 GB 内存' : ram <= 6 ? '8 GB 内存' : ram <= 14 ? '16 GB 内存' : ram <= 30 ? '32 GB 内存' : '64 GB 内存或多卡';
+    var ramText = ram >= 1000 ? '约 ' + (ram / 1000).toFixed(2) + ' TB' : '约 ' + (ram < 10 ? ram.toFixed(1) : Math.round(ram)) + ' GB';
+    var hardware = ram <= 2 ? '4 GB 内存'
+      : ram <= 6 ? '8 GB 内存'
+      : ram <= 14 ? '16 GB 内存'
+      : ram <= 30 ? '32 GB 内存'
+      : ram <= 60 ? '64 GB 内存'
+      : ram <= 130 ? '128 GB 内存 / 单卡 80GB'
+      : ram <= 520 ? '多卡 GPU（2–4 × 80GB）'
+      : ram <= 2400 ? '多节点 GPU 集群（8 × H100 级）'
+      : '大规模集群（TB 级 HBM）';
+    var activeText = activeLabel + ' · ' + Math.round(active / b * 100) + '%';
     return {
-      display: display, handle: display.toLowerCase(), series: series, params: b, tier: tier, tags: tags,
+      display: display, handle: handle, series: series, params: b, tier: tier, tags: tags,
+      arch: moe ? 'MoE' : 'Dense', active: active, activeText: activeText, archLabel: archLabel,
       scores: scores, overall: overall, verdict: verdict, focus: focus, ramText: ramText, hardware: hardware
     };
   };
 
   function initBuilder() {
     H.qsa('[data-builder]').forEach(function (root) {
-      var state = { series: 'Nova', params: 7, quant: 'Q4', tags: ['Coder'] };
+      var state = { series: 'Nova', params: 7, quant: 'Q4', arch: 'dense', active: 'auto', tags: ['Coder'] };
       var nameEl = H.qs('[data-builder-name]', root);
       var handleEl = H.qs('[data-builder-handle]', root);
       var partsEl = H.qs('[data-builder-parts]', root);
@@ -226,10 +271,13 @@
       var focusEl = H.qs('[data-builder-focus]', root);
       var ramEl = H.qs('[data-builder-ram]', root);
       var hwEl = H.qs('[data-builder-hardware]', root);
+      var activeOutEl = H.qs('[data-builder-active-out]', root);
       var seriesBtns = H.qsa('[data-builder-series] button', root);
       var tagBtns = H.qsa('[data-builder-tags] button', root);
       var paramsSel = H.qs('[data-builder-params]', root);
       var quantSel = H.qs('[data-builder-quant]', root);
+      var archSel = H.qs('[data-builder-arch]', root);
+      var activeSel = H.qs('[data-builder-active]', root);
       if (!nameEl || !paramsSel || !quantSel) return;
 
       var render = function (dir) {
@@ -238,10 +286,16 @@
         if (handleEl) handleEl.textContent = m.handle;
         if (partsEl) {
           partsEl.innerHTML = [
-            ['series', m.series], ['params', fmtNum(m.params) + 'B'],
-            ['tier', m.tier], ['tags', m.tags.length ? m.tags.join(' + ') : '—']
+            ['series', m.series], ['params', fmtParams(m.params)],
+            ['arch', m.archLabel], ['tier', m.tier],
+            ['tags', m.tags.length ? m.tags.join(' + ') : '—']
           ].map(function (p) { return '<span class="fb-part">' + p[0] + ' <b>' + p[1] + '</b></span>'; }).join('');
         }
+        if (activeOutEl) activeOutEl.textContent = m.activeText;
+        /* Keep the shared tier ladder in sync with the builder's current tier. */
+        H.qsa('[data-tier-list] .tier-chip').forEach(function (c) {
+          c.classList.toggle('is-hit', c.getAttribute('data-tier') === m.tier);
+        });
         if (verdictEl) verdictEl.textContent = m.verdict;
         if (focusEl) focusEl.textContent = m.focus + ' · 综合 ' + m.overall + ' / 100';
         H.qsa('[data-bar]', root).forEach(function (bar) {
@@ -299,6 +353,16 @@
 
       paramsSel.addEventListener('change', function () { state.params = Number(paramsSel.value); render(1); });
       quantSel.addEventListener('change', function () { state.quant = quantSel.value; render(1); });
+      if (archSel) {
+        archSel.addEventListener('change', function () {
+          state.arch = archSel.value;
+          if (activeSel) activeSel.disabled = state.arch !== 'moe';
+          render(1);
+        });
+      }
+      if (activeSel) {
+        activeSel.addEventListener('change', function () { state.active = activeSel.value; render(1); });
+      }
       render(1);
     });
   }

@@ -226,7 +226,7 @@
         <span class="co-ico">!</span>
         <div>
           <div class="co-t">商城模型与自研模型是两件事</div>
-          <div class="co-d">商城里的第三方模型沿用上游来源，不会被重新命名；系列与档位只描述我们未来自研模型的命名方式。拼装器给出的表现是基于参数量、精度与标签的静态估算，不是实测跑分。</div>
+          <div class="co-d">商城里的第三方模型沿用上游来源，不会被重新命名；系列与档位只描述我们未来自研模型的命名方式。拼装器覆盖 0.5B 至 3T 共 21 档参数规模，并区分稠密（Dense）与稀疏专家（MoE）两类架构：MoE 的推理成本由激活参数决定，显存占用由总参数决定。给出的表现是基于参数量、精度与标签的静态估算，不是实测跑分。</div>
         </div>
       </div>
 
@@ -257,13 +257,35 @@
               <label>
                 <span class="fb-label">02 · 参数量 PARAMS</span>
                 <select class="fb-select" data-builder-params aria-label="选择参数量">
-                  <option value="0.5">0.5B · 随行</option>
-                  <option value="3">3B · 轻量</option>
-                  <option value="7" selected>7B · 常用</option>
-                  <option value="8">8B · 专业起点</option>
-                  <option value="14">14B · 高阶</option>
-                  <option value="30">30B · 大型</option>
-                  <option value="70">70B · 旗舰</option>
+                  <optgroup label="端侧 · ON-DEVICE">
+                    <option value="0.5">0.5B · 随行</option>
+                    <option value="1">1B · 微型</option>
+                    <option value="3">3B · 轻量</option>
+                    <option value="7" selected>7B · 常用</option>
+                    <option value="8">8B · 专业起点</option>
+                    <option value="14">14B · 高阶</option>
+                  </optgroup>
+                  <optgroup label="主流 · WORKSTATION">
+                    <option value="24">24B · 进阶</option>
+                    <option value="30">30B · 大型</option>
+                    <option value="32">32B · 大型</option>
+                    <option value="70">70B · 旗舰</option>
+                    <option value="120">120B · 超旗舰</option>
+                  </optgroup>
+                  <optgroup label="数据中心 · DATACENTER">
+                    <option value="235">235B · 巨量</option>
+                    <option value="397">397B · 巨量</option>
+                    <option value="405">405B · 稠密旗舰</option>
+                    <option value="671">671B · 超巨量</option>
+                    <option value="753">753B · 超巨量</option>
+                  </optgroup>
+                  <optgroup label="万亿级 · TRILLION">
+                    <option value="1000">1T · 万亿</option>
+                    <option value="1600">1.6T · 万亿</option>
+                    <option value="2400">2.4T · 万亿</option>
+                    <option value="2800">2.8T · 万亿旗舰</option>
+                    <option value="3000">3T · 上限</option>
+                  </optgroup>
                 </select>
               </label>
               <label>
@@ -278,7 +300,28 @@
                 </select>
               </label>
             </div>
-            <span class="fb-label">04 · 标签 TAGS</span>
+            <div class="fb-row">
+              <label>
+                <span class="fb-label">04 · 架构 ARCH</span>
+                <select class="fb-select" data-builder-arch aria-label="选择模型架构">
+                  <option value="dense" selected>Dense · 稠密</option>
+                  <option value="moe">MoE · 稀疏专家</option>
+                </select>
+              </label>
+              <label>
+                <span class="fb-label">05 · 激活参数 ACTIVE</span>
+                <select class="fb-select" data-builder-active aria-label="选择激活参数" disabled>
+                  <option value="auto">自动 · 按总参数估算</option>
+                  <option value="3">3B · 极稀疏</option>
+                  <option value="8">8B · 稀疏</option>
+                  <option value="17">17B · 均衡</option>
+                  <option value="32">32B · 高激活</option>
+                  <option value="49">49B · 极高激活</option>
+                  <option value="104">104B · 万亿旗舰</option>
+                </select>
+              </label>
+            </div>
+            <span class="fb-label">06 · 标签 TAGS</span>
             <div class="fb-tags" data-builder-tags role="group" aria-label="选择能力标签">
               <button type="button" class="is-active" data-tag="Coder" aria-pressed="true">Coder</button>
               <button type="button" data-tag="Instruct" aria-pressed="false">Instruct</button>
@@ -295,6 +338,7 @@
             <div class="fb-parts" data-builder-parts>
               <span class="fb-part">series <b>Nova</b></span>
               <span class="fb-part">params <b>7B</b></span>
+              <span class="fb-part">arch <b>Dense</b></span>
               <span class="fb-part">tier <b>Turbo</b></span>
               <span class="fb-part">tags <b>Coder</b></span>
             </div>
@@ -309,10 +353,11 @@
               <div class="fb-bar" data-bar="memory"><span>内存友好</span><span class="fb-track"><i class="fb-fill"></i></span><span class="fb-num">0</span></div>
             </div>
             <div class="fb-meta">
+              <span>激活参数 <b data-builder-active-out>7B · 100%</b></span>
               <span>预计占用 <b data-builder-ram>约 4.5 GB</b></span>
               <span>建议硬件 <b data-builder-hardware>8 GB 内存</b></span>
             </div>
-            <p class="fb-note">以上为静态估算，实际表现取决于模型训练质量、上下文长度与本地硬件；不代表任何基准测试结果。</p>
+            <p class="fb-note">MoE 模型按<strong>总参数</strong>估算显存占用、按<strong>激活参数</strong>估算速度与推理表现。以上为静态估算，实际表现取决于训练质量、上下文长度与本地硬件；不代表任何基准测试结果。</p>
           </div>
         </div>
       </div>
@@ -348,8 +393,8 @@
         </div>
         <div class="forge-rules">
           <div class="frule"><span class="fr-n">01</span><div><h4>系列</h4><p>按仓库名关键字映射到 Nova / Photon / Titan / Vortex / Eclipse / Aurora，未命中则归入 Orion。</p></div></div>
-          <div class="frule"><span class="fr-n">02</span><div><h4>参数量</h4><p>识别 <code>7b</code>、<code>0.5b</code>、<code>8x7b</code>、<code>30b-a3b</code> 等写法；MoE 结构会标记为 MoE 并参与档位计算。</p></div></div>
-          <div class="frule"><span class="fr-n">03</span><div><h4>档位</h4><p>量化标记优先（Turbo / Lite / Elite），否则按参数量落入 Nano → ProMax；没有参数量时写作 Core。</p><div class="tier-ladder" data-tier-list aria-label="档位阶梯"></div></div></div>
+          <div class="frule"><span class="fr-n">02</span><div><h4>参数量 · 21 档</h4><p>从 <code>0.5B</code> 到 <code>3T</code> 共 21 档：端侧 0.5–14B、主流 24–120B、数据中心 235–753B、万亿级 1T–3T。支持 <code>8x7b</code>、<code>30b-a3b</code> 等 MoE 写法；<code>1T</code> / <code>2.8T</code> 会原样写进型号名。</p></div></div>
+          <div class="frule"><span class="fr-n">03</span><div><h4>档位 · 含 T 级</h4><p>量化标记优先（Turbo / Lite / Elite），否则按参数量落入 Nano → ProMax；万亿级扩展为 <b>Tera</b>（≥1T）。没有参数量时写作 Core。</p><div class="tier-ladder" data-tier-list aria-label="档位阶梯"></div><p class="frule-foot">Tera 是为未来自研模型预留的扩展档位；当前应用内的 brandMapper 实现到 ProMax 为止，尚不包含 Tera。</p></div></div>
           <div class="frule"><span class="fr-n">04</span><div><h4>标签</h4><p>Vision（多模态）、Coder（代码）或 Instruct（对话 / 指令 / 推理），互斥的 Coder 与 Instruct 只取其一。</p></div></div>
         </div>
       </div>

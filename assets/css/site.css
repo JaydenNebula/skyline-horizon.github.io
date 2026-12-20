@@ -1055,6 +1055,7 @@ table.sha .hash { font-family: var(--font-mono); font-size: 11.3px; color: var(-
 .frule h4 { font-size: 15.5px; font-weight: 640; letter-spacing: -.012em; line-height: 1.5; }
 .frule p { margin-top: 6px; font-size: 13.4px; line-height: 1.8; color: var(--muted); }
 .frule p code { font-size: .84em; }
+.frule p.frule-foot { margin-top: 8px; font-size: 11.8px; color: var(--faint); border-left: 2px solid var(--accent-line); padding-left: 10px; }
 .tier-ladder { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .tier-chip { font-family: var(--font-mono); font-size: 10.8px; padding: 4px 9px; border-radius: 7px; border: 1px solid var(--line); color: var(--muted); background: var(--card); transition: background .3s, color .3s, border-color .3s, transform .3s var(--ease-out); }
 .tier-chip.is-hit { background: var(--ink); color: var(--paper); border-color: var(--ink); transform: translateY(-2px); }
@@ -1075,6 +1076,8 @@ table.sha .hash { font-family: var(--font-mono); font-size: 11.3px; color: var(-
 .fb-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 14px; }
 .fb-select { width: 100%; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 0 10px; font-size: 12.5px; font-family: var(--font-mono); }
 .fb-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.fb-select:disabled { opacity: .5; cursor: not-allowed; background: var(--line-2); }
+.fb-select optgroup { font-size: 11px; color: var(--faint); font-style: normal; }
 .fb-output { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 22px; }
 .fb-name-card, .fb-estimate { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; min-width: 0; }
 .fb-estimate { background: var(--card); }
